@@ -4738,6 +4738,17 @@
         <child>3913</child>
         <child>16026</child>
         <!--寵物殖裝-->
+        <child>3930</child><!-- marco -->
+        <child>3931</child><!-- marco -->
+        <child>3932</child><!-- marco -->
+        <child>3933</child><!-- marco -->
+        <child>3934</child><!-- marco -->
+        <child>3935</child><!-- marco -->
+        <child>3936</child><!-- marco -->
+        <child>3937</child><!-- marco -->
+        <child>3938</child><!-- marco -->
+        <child>3939</child><!-- marco -->
+        <child>3942</child><!-- marco -->
     </window>
     <!-- 妝扮介面 -->
     <window class="WND_CLASS_BASE" id="2003" range="0,0,1,1" icon="2003">
@@ -12837,4 +12848,41 @@
     <icon id="57178" dir="\wnd01\" normal="aolat_ev_diasi_n" focus="aolat_ev_diasi_f" down="aolat_ev_diasi_s" disable="normal" />
     <icon id="57179" dir="\wnd01\" normal="aolat_ev_diano_n" focus="aolat_ev_diano_f" down="aolat_ev_diano_s" disable="normal" />
     <!-- /aolat eventos sociales -->
+    <!-- aolat marcos de equipo (tools/ventana_marcos_equipo.py) -->
+    <window class="WND_CLASS_STATIC" id="3930" range="57,8,40,40" icon="3950">
+        <style />
+    </window>
+    <window class="WND_CLASS_STATIC" id="3931" range="8,21,40,40" icon="3950">
+        <style />
+    </window>
+    <window class="WND_CLASS_STATIC" id="3932" range="8,60,40,40" icon="3950">
+        <style />
+    </window>
+    <window class="WND_CLASS_STATIC" id="3933" range="106,60,40,40" icon="3950">
+        <style />
+    </window>
+    <window class="WND_CLASS_STATIC" id="3934" range="8,121,40,40" icon="3950">
+        <style />
+    </window>
+    <window class="WND_CLASS_STATIC" id="3935" range="106,121,40,40" icon="3950">
+        <style />
+    </window>
+    <window class="WND_CLASS_STATIC" id="3936" range="106,21,40,40" icon="3950">
+        <style />
+    </window>
+    <window class="WND_CLASS_STATIC" id="3937" range="8,160,40,40" icon="3950">
+        <style />
+    </window>
+    <window class="WND_CLASS_STATIC" id="3938" range="106,160,40,40" icon="3950">
+        <style />
+    </window>
+    <window class="WND_CLASS_STATIC" id="3939" range="57,175,40,40" icon="3950">
+        <style />
+    </window>
+    <window class="WND_CLASS_STATIC" id="3942" range="57,91,40,40" icon="3950">
+        <style />
+    </window>
+    <icon id="3950" dir="\wnd01\" normal="aolat_marco_oro" focus="normal" down="normal" disable="normal" />
+    <icon id="3951" dir="\wnd01\" normal="aolat_marco_azul" focus="normal" down="normal" disable="normal" />
+    <!-- /aolat marcos de equipo -->
 </root>

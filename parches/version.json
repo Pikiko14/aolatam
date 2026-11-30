@@ -1,10 +1,10 @@
 {
- "version": "0.0.0.244",
- "numero": 244,
- "huella": "8d6e4ed2e707b5a891d9bddfcdd912034c64a7f496d22bc03051d6ac335decea",
+ "version": "0.0.0.247",
+ "numero": 247,
+ "huella": "31ccad851204c7c0c93ab521d3d7a1b68eafb790737d3473c08c00e0a79eea26",
  "pak": "update27.pak",
- "bytes": 32863960,
- "sha256": "940d8f5c7b32a58b01c942b838e056b60fca45e15c7d3ef3a1dc896f57fb2b19",
+ "bytes": 32864911,
+ "sha256": "2d0de0c7644fdac94d25d888b23c60d1b331d22b3f88f7a2f05232a879abb9dc",
  "archivos": [
   "AGREEMENT.TXT",
   "MAP\\MAP002.MPC",
@@ -2212,6 +2212,8 @@
   "SHAPE\\WND01\\AOLAT_MALL_TAB9_F.SHP",
   "SHAPE\\WND01\\AOLAT_MALL_TAB9_N.SHP",
   "SHAPE\\WND01\\AOLAT_MALL_TAB9_S.SHP",
+  "SHAPE\\WND01\\AOLAT_MARCO_AZUL.SHP",
+  "SHAPE\\WND01\\AOLAT_MARCO_ORO.SHP",
   "SHAPE\\WND01\\AOLAT_MB_C0_F.SHP",
   "SHAPE\\WND01\\AOLAT_MB_C0_N.SHP",
   "SHAPE\\WND01\\AOLAT_MB_C1_F.SHP",
@@ -2617,5 +2619,5 @@
   "SOUND\\MAGIC204.WAV",
   "SOUND\\MAGIC301.WAV"
  ],
- "generado": "2026-11-27 15:28:35"
+ "generado": "2026-11-30 10:23:48"
 }

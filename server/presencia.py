@@ -694,6 +694,7 @@ def notificar_transformacion(ses, trans_sprite: int):
 @_solo_visible
 def notificar_equipo(ses):
     """Avisa a todos los demas jugadores del mapa que este jugador cambio de equipo o apariencia."""
+    __import__('marcos_equipo').enviar(ses)      # las esquinas de color de su ventana Gear (30/11/2026)
     stage = getattr(ses, '_mapa_presencia', None)
     if stage is None:
         return
