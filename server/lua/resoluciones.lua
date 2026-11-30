@@ -5,8 +5,9 @@
 -- admite (system.issupportvideomode). OnSysChangeOK sigue guardando y cambiando la resolucion como siempre.
 -- "anade las demas resoluciones" (30/11/2026): las anchas de hoy. El motor es de 2007: si alguna se ve mal o lo cierra,
 -- se quita de aqui.
-AOF_RESOLUCIONES = {{800, 600}, {1024, 768}, {1280, 768}, {1280, 800}, {1366, 768}, {1440, 900}, {1600, 900},
-                    {1680, 1050}, {1920, 1080}}
+-- "se crashea al seleccionarlas" (30/11/2026): el motor se cierra con cualquiera de las nuevas. Vuelven a ser solo
+-- las dos del cliente original hasta saber cual aguanta.
+AOF_RESOLUCIONES = {{800, 600}, {1024, 768}}
 
 function PopListDown(dwID, dwCmdID, dwParam, pParam)
   local Wnd = window.parent(dwID)

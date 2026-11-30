@@ -134,11 +134,6 @@ def generar(texto: str) -> str:
                            r'\g<1>%d\2' % x, texto)
         if n != 1:
             raise SystemExit('no encuentro la pestana %d' % wid)
-    # 5. La lista de resoluciones con 9 filas y mas ancha (server/lua/resoluciones.lua anade de 1280 a 1920, 30/11/2026).
-    viejo = '<window class="WND_CLASS_LIST" id="12035" range="50,25,77,50" cols="1" rows="3"'
-    if texto.count(viejo) != 1:
-        raise SystemExit('no encuentro la lista de resoluciones (12035)')
-    texto = texto.replace(viejo, '<window class="WND_CLASS_LIST" id="12035" range="50,25,94,146" cols="1" rows="9"')
     return texto
 
 
