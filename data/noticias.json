@@ -1,5 +1,10 @@
 [
   {
+    "fecha": "2026-11-30",
+    "titulo": "Colored gear frames",
+    "texto": "The Gear window now shows a gold or blue frame around each equipped item, matching the color of its name. The Training Areas A-D are closed for now."
+  },
+  {
     "fecha": "2026-11-27",
     "titulo": "EXP by level and pet recovery",
     "texto": "Monster EXP now depends on the level gap: hunting monsters more than 5 levels below you gives less EXP (down to 10%), and stronger monsters give up to 40% more. Pets use their own level. Pets now recover HP and MP while they are calm. Souls walk at normal speed. Weather messages now appear only in chat."
