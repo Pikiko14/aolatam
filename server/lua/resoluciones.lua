@@ -5,9 +5,10 @@
 -- admite (system.issupportvideomode). OnSysChangeOK sigue guardando y cambiando la resolucion como siempre.
 -- "anade las demas resoluciones" (30/11/2026): las anchas de hoy. El motor es de 2007: si alguna se ve mal o lo cierra,
 -- se quita de aqui.
--- "se crashea al seleccionarlas" (30/11/2026): el motor se cierra con cualquiera de las nuevas. Vuelven a ser solo
--- las dos del cliente original hasta saber cual aguanta.
-AOF_RESOLUCIONES = {{800, 600}, {1024, 768}}
+-- "se crashea al seleccionarlas" (30/11/2026): el motor tiene buferes fijos de como mucho 1280 x 800. Mas grande se
+-- cierra al cambiarla (angel.dat 0x004B1190, fila -33) y arrancando en 1920 x 1080 se cuelga dibujando basura. Se
+-- quedan las cuatro que trae el cliente (las dos de 1280 las escondia sin __WIDE_SCREEN).
+AOF_RESOLUCIONES = {{800, 600}, {1024, 768}, {1280, 768}, {1280, 800}}
 
 function PopListDown(dwID, dwCmdID, dwParam, pParam)
   local Wnd = window.parent(dwID)

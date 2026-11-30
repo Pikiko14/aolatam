@@ -369,7 +369,7 @@
     </window>
     <!-- 解析度選單 -->
     <color id="12035" normal="220,245,230" focus="normal" down="normal" disable="normal" />
-    <window class="WND_CLASS_LIST" id="12035" range="50,25,77,50" cols="1" rows="3" gapx="1" gapy="1" fcolor="107" font="1" bcolor="12035" tpos="1,1">
+    <window class="WND_CLASS_LIST" id="12035" range="50,25,77,66" cols="1" rows="4" gapx="1" gapy="1" fcolor="107" font="1" bcolor="12035" tpos="1,1">
         <style wsVisible="" lsReport="" wsAutoClose="" wsPopup="" wsTab="" />
         <OnCommand>ChangeWndSize</OnCommand>
     </window>
