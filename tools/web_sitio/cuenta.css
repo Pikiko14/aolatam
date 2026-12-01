@@ -16,3 +16,4 @@
 .account-status[data-tipo="ok"]{color:#7ce3bd;font-weight:600}
 .account-status[data-tipo="error"]{color:#ff8e9d;font-weight:600}
 .account-note{font-size:13px;line-height:1.6;color:var(--tinta-suave);margin:4px 0 0;padding:12px 14px;background:rgba(140,196,255,.1);border:1px solid rgba(140,196,255,.2);border-radius:12px}
+.account-regalo{margin:-2px 0 6px;background:rgba(255,205,96,.12);border-color:rgba(255,205,96,.35);color:#ffe6a8}

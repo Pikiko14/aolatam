@@ -48,7 +48,24 @@
 .account-form .panel-peligro{background:var(--forever);color:#fff;box-shadow:0 10px 24px rgba(236,72,92,.3)}
 #boton-desbanear{border:1px solid rgba(95,211,168,.5);border-radius:999px;padding:13px 20px;font:600 15px "Segoe UI",sans-serif;cursor:pointer;color:#c8f5e3;background:rgba(95,211,168,.15);box-shadow:none}
 
+.panel-invitar{padding:22px 28px;margin-bottom:18px}
+.panel-invitar label{display:block;font-weight:600;margin-bottom:8px}
+.panel-enlace{display:flex;gap:10px}
+.panel-enlace input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:12px 18px;font-size:15px}
+.panel-cifras{margin:0 0 18px}
+.panel-cifras .panel-saldo{margin:0}
+.panel-todas{margin-top:36px}
+.panel-todas h3{text-align:center;margin:0 0 12px}
+#todas-estado{text-align:center}
+.panel-tabla-caja{overflow-x:auto;border-radius:16px}
+.panel-tabla{width:100%;border-collapse:collapse;background:var(--vidrio);border:1px solid var(--borde);font-size:14px}
+.panel-tabla th,.panel-tabla td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--borde);white-space:nowrap}
+.panel-tabla th{color:var(--oro);font-weight:700;position:sticky;top:0;background:#121c55}
+.panel-tabla td.num{text-align:right;font-variant-numeric:tabular-nums}
+.panel-tabla .sin-premio{color:var(--tinta-suave);font-size:12px}
+.panel-tabla button{border:0;background:none;color:#cfe2ff;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 @media(max-width:720px){
+  .panel-enlace{flex-direction:column}
   .panel-dos{grid-template-columns:1fr}
   .panel-buscar{flex-direction:column}
   .panel-eventos li{flex-direction:column;align-items:flex-start}

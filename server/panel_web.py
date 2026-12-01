@@ -15,6 +15,7 @@ contrasena, una seccion de eventos"; "el admin pueda dar diamantes" (los diamant
     POST /api/panel/contrasena   {actual, nueva, confirmar}
     GET  /api/panel/eventos                                    -> calendario (proximas fechas en UTC)
     GET  /api/panel/admin/cuenta?q=usuario_o_personaje         (admin)
+    GET  /api/panel/admin/cuentas[?q=filtro]                   (admin; todas las cuentas y quien las invito)
     POST /api/panel/admin/ag     {usuario, cantidad, motivo}    (admin; cantidad negativa quita)
     POST /api/panel/admin/contrasena {usuario, nueva}           (admin)
     POST /api/panel/admin/banear {usuario, dias, motivo}        (admin; dias 0 = permanente; "banearlos tambien")
@@ -227,8 +228,9 @@ def saldo_ag(usuario):
 
 
 def datos_de(usuario):
+    import referidos
     return {'usuario': usuario, 'admin': es_admin(usuario), 'ag': saldo_ag(usuario), 'personajes': personajes_de(usuario),
-            'baneo': cuentas.baneo(usuario)}
+            'baneo': cuentas.baneo(usuario), 'referidos': referidos.de_usuario(usuario)}
 
 
 def cambiar_contrasena(usuario, actual, nueva, confirmar, lang='en'):
@@ -476,6 +478,10 @@ def atender(handler, metodo, ruta, consulta):
         if metodo == 'GET' and ruta == '/api/panel/admin/cuenta':
             datos, error = buscar_cuenta((consulta.get('q') or [''])[0], lang)
             return handler._json(200, {'ok': True, **datos} if datos else {'ok': False, 'mensaje': error})
+        if metodo == 'GET' and ruta == '/api/panel/admin/cuentas':
+            # Todas las cuentas y quien las invito (referidos.py, 01/12/2026).
+            import referidos
+            return handler._json(200, {'ok': True, **referidos.listado_admin((consulta.get('q') or [''])[0])})
         if metodo == 'POST' and ruta == '/api/panel/admin/ag':
             ok, texto, nuevo = dar_ag(usuario, cuerpo.get('usuario'), cuerpo.get('cantidad'), cuerpo.get('motivo'), ip, lang)
             return handler._json(200, {'ok': ok, 'mensaje': texto, 'ag': nuevo})

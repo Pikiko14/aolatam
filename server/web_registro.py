@@ -8,7 +8,8 @@ reservaba el nombre: la contrasena quedaba fijada en el primer ingreso del juego
 Expone, solo en 127.0.0.1 (nginx hace de proxy_pass en /api/cuenta/*):
 
     GET  /api/cuenta/disponible?usuario=X[&lang=es]      -> {"disponible": true/false, "motivo": "..."}
-    POST /api/cuenta/registrar {"usuario": X, "password": P, "confirmar": P[, "lang": "es"]}  -> {"ok": true/false, "mensaje": "..."}
+    POST /api/cuenta/registrar {"usuario": X, "password": P, "confirmar": P[, "referido": quien te invito][, "lang": "es"]}
+                                                         -> {"ok": true/false, "mensaje": "..."}
     GET  /api/cuenta/estado                              -> {"version": "0.0.0.N", "noticias": [{fecha, titulo, texto}]}
 
 La web es bilingue (tools/web_sitio/i18n.js): los mensajes salen en ingles, o en espanol con lang=es.
@@ -27,6 +28,7 @@ from urllib.parse import urlsplit, parse_qs
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import cuentas
 import panel_web
+import referidos
 
 log = logging.getLogger('web_registro')
 
@@ -53,6 +55,8 @@ MENSAJES = {
     'invalida': ('Invalid request.', 'Petición inválida.'),
     'creada': ('Account "%s" created! Download the game and log in with your username and password.',
                '¡Cuenta "%s" creada! Descarga el juego y entra con tu usuario y tu contraseña.'),
+    'sin_referido': ('Nobody is called "%s". Check the name of the friend who invited you, or leave it empty.',
+                     'No hay nadie llamado "%s". Revisa el nombre del amigo que te invitó o déjalo vacío.'),
 }
 
 
@@ -167,10 +171,23 @@ class Handler(BaseHTTPRequestHandler):
         error = _validar(usuario, lang) or _validar_contrasena(pw, confirmar, lang)
         if error:
             return self._json(200, {'ok': False, 'mensaje': error})
+        # Invita a un amigo (referidos.py): quien te invito, por usuario o personaje. Se comprueba antes de crear la
+        # cuenta para que un nombre mal escrito no se pierda; vacio = nadie.
+        texto_ref = str(cuerpo.get('referido', '')).strip()[:32]
+        padrino = None
+        if texto_ref:
+            padrino = referidos.resolver(texto_ref)
+            if not padrino or padrino.lower() == usuario.lower():
+                return self._json(200, {'ok': False, 'mensaje': _msg('sin_referido', lang) % texto_ref})
         nuevo = cuentas.reservar_usuario(usuario, pw)
         if not nuevo:
             return self._json(200, {'ok': False, 'mensaje': _msg('ocupado_otro', lang)})
-        log.info('cuenta creada desde la web: %s', usuario)
+        log.info('cuenta creada desde la web: %s%s', usuario, ' (invitado por %s)' % padrino if padrino else '')
+        if padrino:
+            try:
+                referidos.registrar(usuario, padrino, self.headers.get('X-Real-IP') or self.client_address[0])
+            except Exception:
+                log.exception('no se pudo apuntar el referido de %s', usuario)
         self._json(200, {'ok': True, 'mensaje': _msg('creada', lang) % usuario})
 
 

@@ -4,6 +4,12 @@ const accountForm = document.getElementById('account-form');
 const accountInput = document.getElementById('account-username');
 const passInput = document.getElementById('account-password');
 const confirmInput = document.getElementById('account-confirm');
+const refInput = document.getElementById('account-referido');
+// Invita a un amigo (server/referidos.py): el enlace de "Mi cuenta" trae ?ref=USUARIO y lo deja puesto.
+try {
+  const ref = new URLSearchParams(location.search).get('ref');
+  if (ref && refInput) refInput.value = ref.slice(0, 16);
+} catch { /* sin URLSearchParams: se escribe a mano */ }
 const accountStatus = document.getElementById('account-status');
 const accountButton = accountForm.querySelector('button');
 const CONTRASENA_VALIDA = /^[\x21-\x7e]{4,16}$/;   // lo que acepta el cliente del juego: sin espacios ni acentos
@@ -77,7 +83,8 @@ accountForm.addEventListener('submit', async (ev) => {
     const resp = await fetch('/api/cuenta/registrar', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ usuario, password: passInput.value, confirmar: confirmInput.value, lang: idioma() }),
+      body: JSON.stringify({ usuario, password: passInput.value, confirmar: confirmInput.value,
+                             referido: refInput ? refInput.value.trim() : '', lang: idioma() }),
     });
     const r = await resp.json();
     ponEstado(r.mensaje, r.ok ? 'ok' : 'error');

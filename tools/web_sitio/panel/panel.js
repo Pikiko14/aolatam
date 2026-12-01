@@ -55,6 +55,7 @@ async function mostrarPanel(datos) {
   $('quien').textContent = yo.usuario + (yo.admin ? ' · Admin' : '');
   document.querySelectorAll('.solo-admin').forEach(e => { e.hidden = !yo.admin; });
   pintarYo();
+  pintarInvitar();
   irA(location.hash.slice(1) || 'personajes');
 }
 
@@ -79,7 +80,7 @@ $('salir').addEventListener('click', async () => {
 
 // ---------------------------------------------------------------- pestanas
 
-const VISTAS = ['personajes', 'recargar', 'contrasena', 'eventos', 'admin'];
+const VISTAS = ['personajes', 'recargar', 'contrasena', 'eventos', 'invitar', 'admin'];
 function irA(vista) {
   if (!VISTAS.includes(vista) || (vista === 'admin' && !(yo && yo.admin))) vista = 'personajes';
   VISTAS.forEach(v => { $('vista-' + v).hidden = v !== vista; });
@@ -88,6 +89,7 @@ function irA(vista) {
   });
   if (location.hash.slice(1) !== vista) history.replaceState(null, '', '#' + vista);
   if (vista === 'eventos') cargarEventos();
+  if (vista === 'admin' && $('todas-tabla').hidden) listarCuentas('');
 }
 document.querySelectorAll('.panel-pestanas button').forEach(b => b.addEventListener('click', () => irA(b.dataset.vista)));
 
@@ -126,6 +128,51 @@ function pintarYo() {
   pintarPersonajes($('mis-personajes'), yo.personajes);
   $('mi-ag').textContent = num(yo.ag);
 }
+
+// ---------------------------------------------------------------- invitar amigos (server/referidos.py)
+
+function enlaceInvitacion() {
+  return location.origin + '/?ref=' + encodeURIComponent(yo.usuario) + '#crear-cuenta';
+}
+
+function pintarInvitar() {
+  if (!yo) return;
+  const ref = yo.referidos || { invitados: [], ag: 0, premio: 5000 };
+  document.querySelectorAll('.premio-ref').forEach(e => { e.textContent = num(ref.premio); });
+  $('enlace-ref').value = enlaceInvitacion();
+  $('ref-cuantos').textContent = num(ref.invitados.length);
+  $('ref-ag').textContent = num(ref.ag);
+  const lista = $('ref-lista');
+  lista.replaceChildren();
+  const fmt = new Intl.DateTimeFormat(L() === 'es' ? 'es' : 'en', { dateStyle: 'medium' });
+  if (!ref.invitados.length) {
+    const li = document.createElement('li');
+    li.className = 'panel-vacio';
+    li.textContent = T('No friends yet. Share your link!', 'Aún no has invitado a nadie. ¡Comparte tu enlace!');
+    lista.append(li);
+    return;
+  }
+  ref.invitados.forEach(f => {
+    const li = document.createElement('li');
+    const n = document.createElement('span'); n.className = 'ev-nombre'; n.textContent = f.usuario;
+    const c = document.createElement('span'); c.className = 'ev-cuando';
+    c.textContent = fmt.format(new Date(f.fecha * 1000)) + ' · ' +
+      (f.premio ? '+' + num(f.premio) + ' AG' : T('no reward (same connection)', 'sin premio (misma conexión)'));
+    li.append(n, c);
+    lista.append(li);
+  });
+}
+
+$('copiar-ref').addEventListener('click', async () => {
+  const campo = $('enlace-ref');
+  try {
+    await navigator.clipboard.writeText(campo.value);
+  } catch {
+    campo.select();
+    document.execCommand('copy');
+  }
+  estado('ref-estado', T('Link copied. Send it to your friends!', 'Enlace copiado. ¡Mándaselo a tus amigos!'), 'ok');
+});
 
 // ---------------------------------------------------------------- contrasena
 
@@ -210,6 +257,40 @@ async function buscar(q) {
   pintarCuentaAdmin();
 }
 
+// Todas las cuentas y quien las invito (GET admin/cuentas).
+async function listarCuentas(q) {
+  estado('todas-estado', T('Loading…', 'Cargando…'));
+  const r = await api('GET', 'admin/cuentas' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  const tabla = $('todas-tabla');
+  if (!r.ok) { tabla.hidden = true; estado('todas-estado', r.mensaje, 'error'); return; }
+  const cuerpo = tabla.querySelector('tbody');
+  cuerpo.replaceChildren();
+  r.cuentas.forEach(c => {
+    const tr = document.createElement('tr');
+    const celda = (texto, clase) => { const td = document.createElement('td'); td.textContent = texto; if (clase) td.className = clase; tr.append(td); return td; };
+    const td0 = document.createElement('td');
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = c.usuario;
+    b.addEventListener('click', () => { $('buscar-q').value = c.usuario; buscar(c.usuario); $('vista-admin').scrollIntoView({ behavior: 'smooth' }); });
+    td0.append(b); tr.append(td0);
+    celda((c.creado_en || '').slice(0, 16));
+    celda(c.referidor || '—');
+    const p = celda(c.referidor ? (c.premio ? '+' + num(c.premio) + ' AG' : T('none (same IP)', 'ninguno (misma IP)')) : '—', 'num');
+    if (c.referidor && !c.premio) p.classList.add('sin-premio');
+    celda(num(c.personajes), 'num');
+    celda(num(c.invitados), 'num');
+    cuerpo.append(tr);
+  });
+  tabla.hidden = !r.cuentas.length;
+  estado('todas-estado', T(num(r.total) + ' accounts · ' + num(r.referidas) + ' invited by a friend',
+                           num(r.total) + ' cuentas · ' + num(r.referidas) + ' invitadas por un amigo') +
+                         (q ? T(' · showing ' + num(r.cuentas.length), ' · mostrando ' + num(r.cuentas.length)) : ''));
+}
+
+$('form-todas').addEventListener('submit', ev => {
+  ev.preventDefault();
+  listarCuentas($('todas-q').value.trim());
+});
+
 $('form-buscar').addEventListener('submit', ev => {
   ev.preventDefault();
   const q = $('buscar-q').value.trim();
@@ -264,9 +345,10 @@ $('form-reset').addEventListener('submit', async ev => {
 // ---------------------------------------------------------------- idioma y arranque
 
 document.addEventListener('langchange', () => {
-  ['login-estado', 'pw-estado', 'buscar-estado', 'ag-estado', 'reset-estado', 'ban-estado'].forEach(id => estado(id, ''));
+  ['login-estado', 'pw-estado', 'buscar-estado', 'ag-estado', 'reset-estado', 'ban-estado', 'ref-estado'].forEach(id => estado(id, ''));
   pintarYo();
   pintarEventos();
+  pintarInvitar();
   pintarCuentaAdmin();
 });
 

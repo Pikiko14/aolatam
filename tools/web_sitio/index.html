@@ -14,9 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="preload" as="image" href="assets/cielo.webp" imagesrcset="assets/cielo-900.webp 900w, assets/cielo.webp 1672w" imagesizes="100vw">
-<link rel="stylesheet" href="styles.css?v=20261113c">
-<link rel="stylesheet" href="cuenta.css?v=20261113c">
-<script src="i18n.js?v=20261113c" defer></script><script src="config.js?v=20261113c" defer></script><script src="news.js?v=20261113c" defer></script><script src="app.js?v=20261113c" defer></script><script src="cuenta.js?v=20261113c" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261201a">
+<link rel="stylesheet" href="cuenta.css?v=20261201a">
+<script src="i18n.js?v=20261201a" defer></script><script src="config.js?v=20261201a" defer></script><script src="news.js?v=20261201a" defer></script><script src="app.js?v=20261201a" defer></script><script src="cuenta.js?v=20261201a" defer></script>
 </head>
 <body class="inicio">
 <div class="petalos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -92,6 +92,9 @@
       <input id="account-password" name="password" type="password" autocomplete="new-password" minlength="4" maxlength="16" placeholder="4 to 16 characters" data-es-placeholder="De 4 a 16 caracteres" required>
       <label for="account-confirm" data-es="Confirmar contraseña">Confirm password</label>
       <input id="account-confirm" name="confirmar" type="password" autocomplete="new-password" minlength="4" maxlength="16" placeholder="Repeat the password" data-es-placeholder="Repite la contraseña" required>
+      <label for="account-referido" data-es="¿Te invitó un amigo? (opcional)">Invited by a friend? (optional)</label>
+      <input id="account-referido" name="referido" type="text" autocomplete="off" maxlength="16" placeholder="Their username or character name" data-es-placeholder="Su usuario o el nombre de su personaje">
+      <p class="account-note account-regalo" data-es="🎁 Tu amigo gana &lt;b&gt;5.000 Angel Gold&lt;/b&gt; por invitarte.">🎁 Your friend gets <b>5,000 Angel Gold</b> for inviting you.</p>
       <button type="submit" data-es="Crear cuenta">Create account</button>
       <p id="account-status" class="account-status" role="status" aria-live="polite"></p>
       <p class="account-note" data-es="Con este usuario y esta contraseña entras al juego. Guárdala bien: no la podemos recuperar.">You log in to the game with this username and password. Keep it safe: we can't recover it.</p>

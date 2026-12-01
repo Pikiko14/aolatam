@@ -9,10 +9,10 @@
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../styles.css?v=20261113c">
-<link rel="stylesheet" href="../cuenta.css?v=20261113c">
-<link rel="stylesheet" href="panel.css?v=20261113c">
-<script src="../i18n.js?v=20261113c" defer></script><script src="panel.js?v=20261113c" defer></script>
+<link rel="stylesheet" href="../styles.css?v=20261201a">
+<link rel="stylesheet" href="../cuenta.css?v=20261201a">
+<link rel="stylesheet" href="panel.css?v=20261201a">
+<script src="../i18n.js?v=20261201a" defer></script><script src="panel.js?v=20261201a" defer></script>
 </head>
 <body>
 <header class="cabecera">
@@ -53,6 +53,7 @@
       <button type="button" data-vista="recargar" data-es="Recargar">Recharge</button>
       <button type="button" data-vista="contrasena" data-es="Contraseña">Password</button>
       <button type="button" data-vista="eventos" data-es="Eventos">Events</button>
+      <button type="button" data-vista="invitar" data-es="Invitar amigos">Invite friends</button>
       <button type="button" data-vista="admin" class="solo-admin" hidden>Admin</button>
     </nav>
 
@@ -112,6 +113,28 @@
       <ol id="lista-eventos" class="panel-eventos"></ol>
     </section>
 
+    <section id="vista-invitar" class="seccion panel-vista" aria-labelledby="titulo-invitar" hidden>
+      <div class="encabezado">
+        <span class="etiqueta" data-es="INVITA Y GANA">INVITE AND EARN</span>
+        <h2 id="titulo-invitar" data-es="Invita a tus &lt;em&gt;amigos.&lt;/em&gt;">Invite your <em>friends.</em></h2>
+        <p data-es="Por cada amigo que cree su cuenta con tu nombre ganas &lt;b&gt;&lt;span class=&quot;premio-ref&quot;&gt;5.000&lt;/span&gt; Angel Gold&lt;/b&gt;.">For every friend who creates an account with your name, you get <b><span class="premio-ref">5,000</span> Angel Gold</b>.</p>
+      </div>
+      <div class="tarjeta panel-invitar">
+        <label for="enlace-ref" data-es="Tu enlace de invitación">Your invite link</label>
+        <div class="panel-enlace">
+          <input id="enlace-ref" type="text" readonly>
+          <button type="button" id="copiar-ref" class="boton boton-principal" data-es="Copiar">Copy</button>
+        </div>
+        <p class="nota-suave" data-es="También pueden escribir tu usuario o el nombre de tu personaje en «¿Te invitó un amigo?» al crear la cuenta.">They can also type your username or character name in "Invited by a friend?" when they create their account.</p>
+        <p id="ref-estado" class="account-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="panel-dos panel-cifras">
+        <div class="tarjeta panel-saldo"><p data-es="Amigos invitados">Friends invited</p><strong id="ref-cuantos">0</strong></div>
+        <div class="tarjeta panel-saldo"><p data-es="AG ganado">AG earned</p><strong><span id="ref-ag">0</span> AG</strong></div>
+      </div>
+      <ol id="ref-lista" class="panel-eventos"></ol>
+    </section>
+
     <section id="vista-admin" class="seccion panel-vista solo-admin" aria-labelledby="titulo-admin" hidden>
       <div class="encabezado">
         <span class="etiqueta">BACK OFFICE</span>
@@ -164,6 +187,24 @@
             <button type="button" id="boton-desbanear" hidden data-es="Quitar baneo">Remove ban</button>
             <p id="ban-estado" class="account-status" role="status" aria-live="polite"></p>
           </form>
+        </div>
+      </div>
+      <div class="panel-todas">
+        <h3 data-es="Todas las cuentas y quién las invitó">All accounts and who invited them</h3>
+        <form id="form-todas" class="panel-buscar" novalidate>
+          <label for="todas-q" class="sr" data-es="Filtrar">Filter</label>
+          <input id="todas-q" type="search" maxlength="32" placeholder="Filter by account or inviter" data-es-placeholder="Filtrar por cuenta o padrino">
+          <button type="submit" class="boton boton-principal" data-es="Listar">List</button>
+        </form>
+        <p id="todas-estado" class="account-status" role="status" aria-live="polite"></p>
+        <div class="panel-tabla-caja">
+          <table id="todas-tabla" class="panel-tabla" hidden>
+            <thead><tr>
+              <th data-es="Cuenta">Account</th><th data-es="Creada">Created</th><th data-es="Invitada por">Invited by</th>
+              <th data-es="Premio">Reward</th><th data-es="Personajes">Characters</th><th data-es="Invitó">Invited</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
         </div>
       </div>
     </section>
