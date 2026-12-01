@@ -179,6 +179,19 @@ class Handler(BaseHTTPRequestHandler):
             padrino = referidos.resolver(texto_ref)
             if not padrino or padrino.lower() == usuario.lower():
                 return self._json(200, {'ok': False, 'mensaje': _msg('sin_referido', lang) % texto_ref})
+        # El AG inicial de la cuenta nueva lo pone un disparador de la base con la cantidad de item_mall.json: se
+        # revisa antes de crear la cuenta por si la cantidad cambio (01/12/2026: 10.000 en vez de 1.000.000).
+        try:
+            import item_mall
+            with cuentas._LOCK:
+                con = cuentas._get_conn()
+                try:
+                    item_mall._schema(con)
+                    con.commit()
+                finally:
+                    con.close()
+        except Exception:
+            log.exception('no se pudo revisar el AG inicial del Item Mall')
         nuevo = cuentas.reservar_usuario(usuario, pw)
         if not nuevo:
             return self._json(200, {'ok': False, 'mensaje': _msg('ocupado_otro', lang)})

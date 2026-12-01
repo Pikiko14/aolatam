@@ -4,7 +4,7 @@
     "historical_rows": 475,
     "recent_source": "plantillas/recent_mall.json",
     "purchases_enabled": true,
-    "initial_angel_gold": 1000000,
+    "initial_angel_gold": 10000,
     "excluded": [
         {
             "item": 74137,

@@ -8,6 +8,8 @@ from test_competiciones import world,stored
 import app
 import item_mall as mall
 
+INICIAL = int(mall.datos()['initial_angel_gold'])   # el AG de una cuenta nueva (item_mall.json)
+
 
 def dispatch(s,op,body=b''):
     app.Servidor.__new__(app.Servidor).manejar(s,op,None,None,'test',body)
@@ -74,7 +76,7 @@ def test_open_replies_with_catalog_not_fake_radar_currency(world):
     s=world.player();before=copy.deepcopy(stored(world,s))
     dispatch(s,0x012D)
     assert [p[:2] for p in s.packets]==[b'\x5f\0',b'\x61\0',b'\x62\0']
-    assert s.packets[-1]==struct.pack('<HI',0x62,1000000)
+    assert s.packets[-1]==struct.pack('<HI',0x62,INICIAL)
     assert s.packets[-2]==struct.pack('<HB',0x61,0)
     assert stored(world,s)==before
 
@@ -84,7 +86,7 @@ def test_invalid_buy_gift_requests_never_charge_or_create_items(world,opcode):
     s=world.player();before=copy.deepcopy(stored(world,s))
     dispatch(s,opcode,struct.pack('<IB',0xffffffff,0))
     assert stored(world,s)==before and not s.inventario
-    assert mall.saldo(s.usuario)==1000000
+    assert mall.saldo(s.usuario)==INICIAL
 
 
 @pytest.mark.parametrize('command',[20,21,22])
@@ -109,13 +111,13 @@ def receipt(w,s):
 def test_native_purchase_cabinet_claim_and_duplicate_claim(world):
     s=world.player()
     dispatch(s,0x012B,struct.pack('<IB',30590,0))
-    assert mall.saldo(s.usuario)==1000000-35 and not s.inventario          # Double Exp Card a 35 (ajustar_mall)
+    assert mall.saldo(s.usuario)==INICIAL-35 and not s.inventario          # Double Exp Card a 35 (ajustar_mall)
     rows=receipt(world,s);assert len(rows)==1 and rows[0][1:]==(2017,1)
     dispatch(s,0x002F,struct.pack('<BII',22,rows[0][0],0xffffffff))
     assert 2017 in s.inventario.values() and receipt(world,s)==[]
     saved=copy.deepcopy(stored(world,s))
     dispatch(s,0x002F,struct.pack('<BII',22,rows[0][0],0xffffffff))
-    assert stored(world,s)==saved and mall.saldo(s.usuario)==999965
+    assert stored(world,s)==saved and mall.saldo(s.usuario)==INICIAL-35
 
 
 def test_gift_is_charged_to_sender_and_claimed_only_by_receiver(world):
@@ -123,7 +125,7 @@ def test_gift_is_charged_to_sender_and_claimed_only_by_receiver(world):
     body=struct.pack('<I17s',30590,b.personaje.nombre.encode())
     dispatch(a,0x012C,body)
     rows=receipt(world,b)
-    assert len(rows)==1 and mall.saldo(a.usuario)==999965 and mall.saldo(b.usuario)==1000000
+    assert len(rows)==1 and mall.saldo(a.usuario)==INICIAL-35 and mall.saldo(b.usuario)==INICIAL
     with pytest.raises(mall.Rechazo):mall.retirar(c,rows[0][0])
     assert receipt(world,b)==rows
     mall.retirar(b,rows[0][0])
@@ -147,15 +149,15 @@ def test_backfill_and_new_account_trigger_grant_once_not_on_login_or_new_charact
         assert mall.inicializar_cuentas(con)==1
         assert mall.inicializar_cuentas(con)==0
         con.execute("INSERT INTO cuentas VALUES('future','')")
-    assert mall.saldo('future')==1000000
-    assert mall.saldo(s.usuario.upper())==1000000
+    assert mall.saldo('future')==INICIAL
+    assert mall.saldo(s.usuario.upper())==INICIAL
     mall.comprar(s,30590)
     with sqlite3.connect(world.db) as con:
         assert mall.inicializar_cuentas(con)==0
         assert con.execute("SELECT COUNT(*) FROM item_mall_movimientos WHERE motivo='initial'").fetchone()[0]==2
-    assert mall.saldo(s.usuario)==999965
+    assert mall.saldo(s.usuario)==INICIAL-35
     other=world.player();other.usuario=s.usuario
-    assert mall.saldo(other.usuario)==999965  # same account, different character
+    assert mall.saldo(other.usuario)==INICIAL-35  # same account, different character
 
 
 def test_full_bag_and_sql_failure_leave_entire_delivery_pending(world,monkeypatch):
@@ -177,7 +179,7 @@ def test_purchase_sql_failure_rolls_back_gold_and_delivery(world):
     with sqlite3.connect(world.db) as con:
         con.execute("CREATE TRIGGER fail_purchase BEFORE INSERT ON item_mall_cabinet BEGIN SELECT RAISE(ABORT,'test failure'); END")
     with pytest.raises(sqlite3.IntegrityError):mall.comprar(s,30590)
-    assert mall.saldo(s.usuario)==1000000 and not receipt(world,s)
+    assert mall.saldo(s.usuario)==INICIAL and not receipt(world,s)
 
 
 def test_cabinet_wire_is_native_33_byte_record(world):

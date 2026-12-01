@@ -82,6 +82,11 @@ def _schema(con):
                 "INSERT OR IGNORE INTO item_mall_movimientos VALUES('initial:'||lower(NEW.usuario),NEW.usuario,NEW.ag,'initial',NULL,strftime('%s','now')); END")
     if con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='cuentas'").fetchone():
         grant=int(datos()['initial_angel_gold'])
+        # El disparador lleva la cantidad dentro: si item_mall.json cambia (01/12/2026: de 1.000.000 a 10.000 al
+        # registrar), se rehace; con IF NOT EXISTS se quedaba el valor viejo para siempre.
+        fila=con.execute("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='item_mall_new_account'").fetchone()
+        if fila and ('VALUES(NEW.usuario,%d)' % grant) not in (fila[0] or ''):
+            con.execute('DROP TRIGGER item_mall_new_account')
         con.execute('CREATE TRIGGER IF NOT EXISTS item_mall_new_account AFTER INSERT ON cuentas BEGIN '
                     'INSERT OR IGNORE INTO item_mall_wallet VALUES(NEW.usuario,%d); END' % grant)
 
