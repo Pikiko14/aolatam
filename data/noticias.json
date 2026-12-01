@@ -1,6 +1,11 @@
 [
   {
     "fecha": "2026-12-01",
+    "titulo": "Monster loot list",
+    "texto": "Click a monster and press the bag next to its HP bar to see everything it can drop: each item with its picture, a gold or blue frame by rarity, and its drop chance with your current drop rate. It also shows how much gold it drops."
+  },
+  {
+    "fecha": "2026-12-01",
     "titulo": "Invite a friend: 5,000 Angel Gold",
     "texto": "Invite your friends and earn 5,000 Angel Gold for every friend who creates an account with your name. Get your invite link on the website in My account > Invite friends, or ask them to type your username or character name in \"Invited by a friend?\" when they sign up."
   },

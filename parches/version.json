@@ -1,10 +1,10 @@
 {
- "version": "0.0.0.254",
- "numero": 254,
- "huella": "5848615a67a81f7f97dee31e3b4cf5a570bbb42fc04a0d208bc173b4dd8c8862",
+ "version": "0.0.0.257",
+ "numero": 257,
+ "huella": "09ed21b1d23355466ff61b9dec1f5eadf619bda7f4fb5470de65d76a4f9fc7cc",
  "pak": "update27.pak",
- "bytes": 33832058,
- "sha256": "62e6ebce3813164556d0dcb4c65b51eea449146e38cd23ddef3874b48693ffca",
+ "bytes": 33836454,
+ "sha256": "4a51bf2728eed4a361fab042e6fd0dcf6c96f8b98d82eba92dd53183e530591c",
  "archivos": [
   "AGREEMENT.TXT",
   "MAP\\MAP002.MPC",
@@ -1944,6 +1944,8 @@
   "SHAPE\\WND01\\AOLAT_BARRA_HP.SHP",
   "SHAPE\\WND01\\AOLAT_BARRA_MP.SHP",
   "SHAPE\\WND01\\AOLAT_BARRA_PISTA.SHP",
+  "SHAPE\\WND01\\AOLAT_BOTIN_BARRA.SHP",
+  "SHAPE\\WND01\\AOLAT_BOTIN_FONDO.SHP",
   "SHAPE\\WND01\\AOLAT_CH_B136_F.SHP",
   "SHAPE\\WND01\\AOLAT_CH_B136_N.SHP",
   "SHAPE\\WND01\\AOLAT_CH_B136_S.SHP",
@@ -2619,5 +2621,5 @@
   "SOUND\\MAGIC204.WAV",
   "SOUND\\MAGIC301.WAV"
  ],
- "generado": "2026-12-01 07:52:30"
+ "generado": "2026-12-01 10:20:47"
 }
