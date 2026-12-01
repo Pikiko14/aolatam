@@ -1,6 +1,11 @@
 [
   {
     "fecha": "2026-12-01",
+    "titulo": "Invite a friend: 5,000 Angel Gold",
+    "texto": "Invite your friends and earn 5,000 Angel Gold for every friend who creates an account with your name. Get your invite link on the website in My account > Invite friends, or ask them to type your username or character name in \"Invited by a friend?\" when they sign up."
+  },
+  {
+    "fecha": "2026-12-01",
     "titulo": "Full HD fixes and monster HP bar",
     "texto": "The game no longer freezes or closes at 1920 X 1080, when chatting or changing maps. The loading and login screens now fill the whole screen in Full HD, and the window is now called Angels Online Forever. When you select a monster, its HP bar now shows right away, before your first hit."
   },
