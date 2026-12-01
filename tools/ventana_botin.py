@@ -27,6 +27,7 @@ MARCA = 'aolat lista de botin'
 V_BOTIN, L_TITULO, L_SUB, L_PIE, L_FONDO = 58000, 58001, 58002, 58003, 58004
 L_PAGINA, B_ANTERIOR, B_SIGUIENTE = 58005, 58006, 58007
 L_FOTO, L_TEXTO, L_PCT, L_BARRA = 58010, 58020, 58030, 58050   # + 0..FILAS-1
+L_MARCO = 58040                                          # + 0..FILAS-1: el recuadro dorado o azul de la foto
 I_FLECHA_IZQ, I_FLECHA_DER = 2569, 2571                  # las flechas de pagina del propio juego (bolsas de wnd02)
 I_FONDO, I_BARRA = 58070, 58071
 BOTON = 58080
@@ -88,6 +89,10 @@ def bloque() -> str:
         y = fila_y(i)
         hijos += [(L_FOTO + i, vp._w('WND_CLASS_BUTTON', L_FOTO + i, 12, y + 1, FOTO, FOTO, ' icon="0"',
                                      'bsHCenter="" bsVCenter=""')),
+                  # "el recuadro dorado o azul en base al nombre" (01/12/2026): los marcos de la ventana Gear (3950 oro,
+                  # 3951 azul, tools/ventana_marcos_equipo.py), 2 px por fuera de la foto. Detras de ella y oculto.
+                  (L_MARCO + i, vp._w('WND_CLASS_BASE', L_MARCO + i, 10, y - 1, FOTO + 4, FOTO + 4, ' icon="0"',
+                                      'wsTransparent=""')),
                   (L_TEXTO + i, vp._texto(L_TEXTO + i, TEXTO_X, y + 5, W - TEXTO_X - 16 - PCT_W, vp.C_BLANCO)),
                   (L_PCT + i, vp._texto(L_PCT + i, W - 12 - PCT_W, y + 5, PCT_W, vp.C_ACENTO, '', ' ssRight=""')),
                   (L_BARRA + i, vp._w('WND_CLASS_PROGRESS', L_BARRA + i, BARRA_X, y + 25, BARRA_W, BARRA_H,

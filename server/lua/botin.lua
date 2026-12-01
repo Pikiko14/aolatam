@@ -7,6 +7,8 @@ local FILAS = 8
 local L_TITULO, L_SUB, L_PIE, L_PAGINA = 58001, 58002, 58003, 58005
 local B_ANTERIOR, B_SIGUIENTE = 58006, 58007
 local L_FOTO, L_TEXTO, L_PCT, L_BARRA = 58010, 58020, 58030, 58050
+local L_MARCO = 58040
+local MARCO = {3950, 3951}        -- los recuadros de la ventana Gear: 1 dorado, 2 azul (color del nombre)
 WND_BOTIN = WND_BOTIN or 0
 -- "se puede cachear cada loot por mob en el cliente, asi no viaja al vps cada vez" (01/12/2026): lo que ya se vio se
 -- guarda aqui por el nombre del monstruo (solo si el servidor dice que ese nombre es unico) y la bolsa lo abre sin
@@ -50,7 +52,7 @@ function OnCommandBotin(dwID, dwCmdID, dwParam, pParam)
   return 1
 end
 
--- Pinta la pagina BOTIN_PAGINA. filas: {{item, nombre, "12.50%", barra 0..100}, ...}
+-- Pinta la pagina BOTIN_PAGINA. filas: {{item, nombre, "12.50%", barra 0..100, color 0/1/2}, ...}
 function BotinPintar()
   if not window.isexist(WND_BOTIN) or not BOTIN_ACTUAL then
     return
@@ -68,11 +70,15 @@ function BotinPintar()
   for i = 0, FILAS - 1 do
     local f = filas[(BOTIN_PAGINA - 1) * FILAS + i + 1]
     window.show(en(L_FOTO + i), f ~= nil)
+    window.show(en(L_MARCO + i), f ~= nil and MARCO[f[5] or 0] ~= nil)
     window.show(en(L_TEXTO + i), f ~= nil)
     window.show(en(L_PCT + i), f ~= nil)
     window.show(en(L_BARRA + i), f ~= nil)
     if f then
       window.seticon(en(L_FOTO + i), game.getitemicon(f[1]))
+      if MARCO[f[5] or 0] then
+        window.seticon(en(L_MARCO + i), MARCO[f[5]])
+      end
       window.settitle(en(L_TEXTO + i), corto(f[2], 30))
       window.settitle(en(L_PCT + i), f[3])
       window.setrange(en(L_BARRA + i), 0, 100)

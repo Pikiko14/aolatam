@@ -12891,34 +12891,42 @@
         <child>58001</child>
         <child>58002</child>
         <child>58010</child>
+        <child>58040</child>
         <child>58020</child>
         <child>58030</child>
         <child>58050</child>
         <child>58011</child>
+        <child>58041</child>
         <child>58021</child>
         <child>58031</child>
         <child>58051</child>
         <child>58012</child>
+        <child>58042</child>
         <child>58022</child>
         <child>58032</child>
         <child>58052</child>
         <child>58013</child>
+        <child>58043</child>
         <child>58023</child>
         <child>58033</child>
         <child>58053</child>
         <child>58014</child>
+        <child>58044</child>
         <child>58024</child>
         <child>58034</child>
         <child>58054</child>
         <child>58015</child>
+        <child>58045</child>
         <child>58025</child>
         <child>58035</child>
         <child>58055</child>
         <child>58016</child>
+        <child>58046</child>
         <child>58026</child>
         <child>58036</child>
         <child>58056</child>
         <child>58017</child>
+        <child>58047</child>
         <child>58027</child>
         <child>58037</child>
         <child>58057</child>
@@ -12937,6 +12945,9 @@
     <window class="WND_CLASS_BUTTON" id="58010" range="12,55,36,36" icon="0">
         <style bsHCenter="" bsVCenter="" />
     </window>
+    <window class="WND_CLASS_BASE" id="58040" range="10,53,40,40" icon="0">
+        <style wsTransparent="" />
+    </window>
     <window class="WND_CLASS_STATIC" id="58020" range="56,59,178,14" title="" fcolor="103" font="1">
         <style wsVisible="" ssVCenter="" />
     </window>
@@ -12948,6 +12959,9 @@
     </window>
     <window class="WND_CLASS_BUTTON" id="58011" range="12,97,36,36" icon="0">
         <style bsHCenter="" bsVCenter="" />
+    </window>
+    <window class="WND_CLASS_BASE" id="58041" range="10,95,40,40" icon="0">
+        <style wsTransparent="" />
     </window>
     <window class="WND_CLASS_STATIC" id="58021" range="56,101,178,14" title="" fcolor="103" font="1">
         <style wsVisible="" ssVCenter="" />
@@ -12961,6 +12975,9 @@
     <window class="WND_CLASS_BUTTON" id="58012" range="12,139,36,36" icon="0">
         <style bsHCenter="" bsVCenter="" />
     </window>
+    <window class="WND_CLASS_BASE" id="58042" range="10,137,40,40" icon="0">
+        <style wsTransparent="" />
+    </window>
     <window class="WND_CLASS_STATIC" id="58022" range="56,143,178,14" title="" fcolor="103" font="1">
         <style wsVisible="" ssVCenter="" />
     </window>
@@ -12972,6 +12989,9 @@
     </window>
     <window class="WND_CLASS_BUTTON" id="58013" range="12,181,36,36" icon="0">
         <style bsHCenter="" bsVCenter="" />
+    </window>
+    <window class="WND_CLASS_BASE" id="58043" range="10,179,40,40" icon="0">
+        <style wsTransparent="" />
     </window>
     <window class="WND_CLASS_STATIC" id="58023" range="56,185,178,14" title="" fcolor="103" font="1">
         <style wsVisible="" ssVCenter="" />
@@ -12985,6 +13005,9 @@
     <window class="WND_CLASS_BUTTON" id="58014" range="12,223,36,36" icon="0">
         <style bsHCenter="" bsVCenter="" />
     </window>
+    <window class="WND_CLASS_BASE" id="58044" range="10,221,40,40" icon="0">
+        <style wsTransparent="" />
+    </window>
     <window class="WND_CLASS_STATIC" id="58024" range="56,227,178,14" title="" fcolor="103" font="1">
         <style wsVisible="" ssVCenter="" />
     </window>
@@ -12996,6 +13019,9 @@
     </window>
     <window class="WND_CLASS_BUTTON" id="58015" range="12,265,36,36" icon="0">
         <style bsHCenter="" bsVCenter="" />
+    </window>
+    <window class="WND_CLASS_BASE" id="58045" range="10,263,40,40" icon="0">
+        <style wsTransparent="" />
     </window>
     <window class="WND_CLASS_STATIC" id="58025" range="56,269,178,14" title="" fcolor="103" font="1">
         <style wsVisible="" ssVCenter="" />
@@ -13009,6 +13035,9 @@
     <window class="WND_CLASS_BUTTON" id="58016" range="12,307,36,36" icon="0">
         <style bsHCenter="" bsVCenter="" />
     </window>
+    <window class="WND_CLASS_BASE" id="58046" range="10,305,40,40" icon="0">
+        <style wsTransparent="" />
+    </window>
     <window class="WND_CLASS_STATIC" id="58026" range="56,311,178,14" title="" fcolor="103" font="1">
         <style wsVisible="" ssVCenter="" />
     </window>
@@ -13020,6 +13049,9 @@
     </window>
     <window class="WND_CLASS_BUTTON" id="58017" range="12,349,36,36" icon="0">
         <style bsHCenter="" bsVCenter="" />
+    </window>
+    <window class="WND_CLASS_BASE" id="58047" range="10,347,40,40" icon="0">
+        <style wsTransparent="" />
     </window>
     <window class="WND_CLASS_STATIC" id="58027" range="56,353,178,14" title="" fcolor="103" font="1">
         <style wsVisible="" ssVCenter="" />

@@ -117,6 +117,7 @@ def datos(ses, m):
     """(titulo, sub, pie, filas) para BotinAbrir."""
     import combate
     import configuracion
+    import marcos_equipo
     import misiones
     buffs = getattr(getattr(ses, 'personaje', None), 'buffs', None)
     nombre = str(getattr(m, 'nombre', '') or 'Monster')
@@ -136,12 +137,13 @@ def datos(ses, m):
         sub = 'This monster drops no items.'
     mayor = max([p for _i, _c, p in tabla if p] or [1.0])
     filas = []
-    # TODAS ("tambien todos los items"): el cliente las pasa por paginas de 8. Cada fila: {item, nombre, %, barra}.
+    # TODAS ("tambien todos los items"): el cliente las pasa por paginas de 8. Cada fila: {item, nombre, %, barra, color}.
     for it, ct, p in tabla[:MAX_FILAS]:
         texto = misiones.nombre_item(int(it)) or ('Item %d' % it)
         if ct > 1:
             texto += ' x%d' % ct
-        filas.append([int(it), texto, _pct(p), max(2, int(round(100 * p / mayor)))])
+        # El color del nombre (1 dorado, 2 azul) para el recuadro de la foto, como en la ventana Gear.
+        filas.append([int(it), texto, _pct(p), max(2, int(round(100 * p / mayor))), marcos_equipo.color_de(it)])
     lo, hi = _rango_oro(m)
     pie = 'Gold: %s - %s' % ('{:,}'.format(lo), '{:,}'.format(hi))
     return titulo, sub, pie, filas
