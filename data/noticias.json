@@ -1,5 +1,10 @@
 [
   {
+    "fecha": "2026-12-01",
+    "titulo": "Full HD fixes and monster HP bar",
+    "texto": "The game no longer freezes or closes at 1920 X 1080, when chatting or changing maps. The loading and login screens now fill the whole screen in Full HD, and the window is now called Angels Online Forever. When you select a monster, its HP bar now shows right away, before your first hit."
+  },
+  {
     "fecha": "2026-11-30",
     "titulo": "Widescreen up to 1920 X 1080",
     "texto": "The big resolutions in System > Display > Rslt. no longer close the game: 1366 X 768, 1440 X 900, 1600 X 900, 1680 X 1050 and 1920 X 1080 now work. Update with the launcher to get the new game file."
