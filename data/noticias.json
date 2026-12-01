@@ -1,6 +1,11 @@
 [
   {
     "fecha": "2026-11-30",
+    "titulo": "Widescreen up to 1920 X 1080",
+    "texto": "The big resolutions in System > Display > Rslt. no longer close the game: 1366 X 768, 1440 X 900, 1600 X 900, 1680 X 1050 and 1920 X 1080 now work. Update with the launcher to get the new game file."
+  },
+  {
+    "fecha": "2026-11-30",
     "titulo": "More screen resolutions",
     "texto": "System > Display > Rslt. now offers widescreen sizes from 1280 X 768 up to 1920 X 1080. Update with the launcher to get the new list."
   },
