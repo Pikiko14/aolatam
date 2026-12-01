@@ -5,10 +5,11 @@
 -- admite (system.issupportvideomode). OnSysChangeOK sigue guardando y cambiando la resolucion como siempre.
 -- "anade las demas resoluciones" (30/11/2026): las anchas de hoy. El motor es de 2007: si alguna se ve mal o lo cierra,
 -- se quita de aqui.
--- "se crashea al seleccionarlas" (30/11/2026): el motor tiene buferes fijos de como mucho 1280 x 800. Mas grande se
--- cierra al cambiarla (angel.dat 0x004B1190, fila -33) y arrancando en 1920 x 1080 se cuelga dibujando basura. Se
--- quedan las cuatro que trae el cliente (las dos de 1280 las escondia sin __WIDE_SCREEN).
-AOF_RESOLUCIONES = {{800, 600}, {1024, 768}, {1280, 768}, {1280, 800}}
+-- Las grandes necesitan el angel.dat con tools/parche_resolucion_exe.py ("se crashea al seleccionarlas", 30/11/2026:
+-- la tabla de filas de la vista del mapa era de 1056 y con 1080 de alto pisaba la rejilla). El dibujo de bajo nivel
+-- llega a 2048 x 1600.
+AOF_RESOLUCIONES = {{800, 600}, {1024, 768}, {1280, 768}, {1280, 800}, {1366, 768}, {1440, 900}, {1600, 900},
+                    {1680, 1050}, {1920, 1080}}
 
 function PopListDown(dwID, dwCmdID, dwParam, pParam)
   local Wnd = window.parent(dwID)
