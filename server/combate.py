@@ -1621,6 +1621,51 @@ def botin_items(npc_type: int, nombre: str = '', nivel: int = 0, buffs=None) -> 
     return drops
 
 
+def tabla_botin(npc_type: int, nombre: str = '', nivel: int = 0, buffs=None) -> list:
+    """Lo que PUEDE soltar el monstruo, sin tirar: [(item, cantidad, probabilidad 0..1)], de mas a menos probable.
+
+    "al lado de la hp del mob un icono de bolsita que al hacer click me diga el loot list con sus %" (01/12/2026).
+    Sigue las mismas ramas que botin_items, con la tasa de drop del jugador (sus buffs y la del servidor):
+      jefes ponderados -> 1 - (1 - peso/total) ^ tiradas;  jefe garantizado -> uno seguro, repartido por peso;
+      tabla oficial -> la suya por la tasa (tope 100 %);  sin tabla -> DROP_SIN_TABLA repartido entre todos.
+    """
+    import configuracion
+    npc_type = int(npc_type or 0)
+    pond = _DROPS_PONDERADOS_JEFES.get(npc_type)
+    if pond is not None:
+        tiradas, entradas = pond
+        total = float(sum(w for _i, _c, w in entradas)) or 1.0
+        filas = [(it, ct, 1 - (1 - w / total) ** tiradas) for it, ct, w in entradas]
+    else:
+        if npc_type not in _DROPS_CACHE:
+            botin_items(npc_type, nombre=nombre, nivel=nivel)        # llena la cache de candidatos (lo que suelte da igual)
+        candidatos = _DROPS_CACHE.get(npc_type) or []
+        if not candidatos:
+            return []
+        jefe = (npc_type in _JEFES_CHAOS if npc_type in _MONSTRUOS_CHAOS
+                else (es_jefe(npc_type) and not es_de_tropa(npc_type)))
+        oficial = _tabla_oficial(npc_type, candidatos)
+        if jefe:
+            if oficial:
+                total = sum(max(p, 1e-12) for _i, _c, p in oficial[0]) or 1.0
+                filas = [(it, ct, max(p, 1e-12) / total) for it, ct, p in oficial[0]]
+            else:
+                filas = [(it, ct, 1.0 / len(candidatos)) for it, ct in candidatos]
+        else:
+            mult = configuracion.multiplicador_drop(buffs)
+            if oficial:
+                filas = [(it, ct, min(1.0, p * mult)) for it, ct, p in oficial[0]]
+            else:
+                prob = min(0.95, float(getattr(configuracion, 'DROP_SIN_TABLA', 0.03)) * mult)
+                filas = [(it, ct, prob / len(candidatos)) for it, ct in candidatos]
+    # El mismo item puede venir en varias entradas (distinta cantidad): se suman.
+    junto = {}
+    for it, ct, p in filas:
+        k = (int(it), int(ct))
+        junto[k] = 1 - (1 - junto.get(k, 0.0)) * (1 - p)
+    return sorted(((it, ct, p) for (it, ct), p in junto.items() if p > 0), key=lambda f: -f[2])
+
+
 _OFICIAL_CACHE = {}
 
 

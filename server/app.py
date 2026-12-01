@@ -14046,6 +14046,7 @@ class Servidor:
                 __import__('honor').al_conectar(ses)         # el honor que gano sin estar o con la mochila llena
                 __import__('marcos_equipo').enviar(ses, forzar=True)   # esquinas de color de la ventana Gear
                 __import__('resoluciones').enviar(ses)       # 1280 X 768 / 1280 X 800 en System > Display
+                __import__('botin_ventana').enviar_lua(ses)  # la bolsa junto a la vida del monstruo
             except Exception:
                 log.exception('contratos / hardcore: al conectar')
             # La Torre de Babel: el jefe del piso en la copia, o fuera si no hay corrida (torre_babel.py). Va aqui y no
@@ -19323,6 +19324,8 @@ class Servidor:
                 return
             if __import__('medidor_dano').procesar(ses, cuerpo):       # el contador de dano (168)
                 return
+            if __import__('botin_ventana').procesar(ses, cuerpo):      # la lista de botin del monstruo (182)
+                return
             if __import__('torre_babel').procesar(ses, cuerpo, addr):  # la Torre de Babel (169)
                 return
             if __import__('raid').procesar(ses, cuerpo, addr, getattr(self, 'mundos', None)):  # la raid (171)
@@ -24295,6 +24298,8 @@ class Servidor:
                 # el cliente pinta la barra del objetivo con el 0x0013 kind 0 (vida en %), que solo llegaba con el
                 # golpe. Se manda ya con el clic, aunque este lejos.
                 _m_sel = (getattr(ses, 'monstruos', None) or {}).get(parametro)
+                if _m_sel is not None:
+                    __import__('botin_ventana').seleccionar(ses, _m_sel)   # para la bolsa de la lista de botin
                 if _m_sel is not None and getattr(_m_sel, 'hp_max', 0):
                     import combate as _cb_sel
                     _pct = max(1 if _m_sel.hp > 0 else 0,

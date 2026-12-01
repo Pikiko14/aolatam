@@ -2511,6 +2511,7 @@
         <child>510</child>
         <child>511</child>
         <child>512</child>
+        <child>58080</child>
     </window>
     <icon id="509" dir="\wnd01\" normal="w036_09" focus="normal" down="normal" disable="normal" />
     <!-- 怪物名字 -->
@@ -6271,4 +6272,11 @@
         <OnCommand>OnClickChatOptionDuelo</OnCommand>
     </window>
     <!-- /aolat eventos sociales barra -->
+    <!-- aolat lista de botin -->
+    <window class="WND_CLASS_BUTTON" range="119,-6,30,34" id="58080" icon="58080" tooltip="10043" tooltext="Loot list">
+        <style wsVisible="" />
+        <OnCommand>OnCommandBotin</OnCommand>
+    </window>
+    <icon id="58080" dir="\item\" normal="i0532" focus="normal" down="normal" disable="normal" />
+    <!-- /aolat lista de botin -->
 </root>

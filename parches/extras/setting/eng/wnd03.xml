@@ -12885,4 +12885,169 @@
     <icon id="3950" dir="\wnd01\" normal="aolat_marco_oro" focus="normal" down="normal" disable="normal" />
     <icon id="3951" dir="\wnd01\" normal="aolat_marco_azul" focus="normal" down="normal" disable="normal" />
     <!-- /aolat marcos de equipo -->
+    <!-- aolat lista de botin -->
+    <window class="WND_CLASS_DLG_1" range="0,0,328,444" id="58000" title="Loot" fcolor="104" font="1">
+        <style wsVisible="" wsMoveable="" />
+        <child>58001</child>
+        <child>58002</child>
+        <child>58010</child>
+        <child>58020</child>
+        <child>58030</child>
+        <child>58050</child>
+        <child>58011</child>
+        <child>58021</child>
+        <child>58031</child>
+        <child>58051</child>
+        <child>58012</child>
+        <child>58022</child>
+        <child>58032</child>
+        <child>58052</child>
+        <child>58013</child>
+        <child>58023</child>
+        <child>58033</child>
+        <child>58053</child>
+        <child>58014</child>
+        <child>58024</child>
+        <child>58034</child>
+        <child>58054</child>
+        <child>58015</child>
+        <child>58025</child>
+        <child>58035</child>
+        <child>58055</child>
+        <child>58016</child>
+        <child>58026</child>
+        <child>58036</child>
+        <child>58056</child>
+        <child>58017</child>
+        <child>58027</child>
+        <child>58037</child>
+        <child>58057</child>
+        <child>58003</child>
+        <child>58006</child>
+        <child>58005</child>
+        <child>58007</child>
+        <child>58004</child>
+    </window>
+    <window class="WND_CLASS_STATIC" id="58001" range="14,8,292,14" title="" fcolor="59782" font="1">
+        <style wsVisible="" ssVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58002" range="14,26,292,14" title="" fcolor="59781" font="1">
+        <style wsVisible="" ssVCenter="" />
+    </window>
+    <window class="WND_CLASS_BUTTON" id="58010" range="12,55,36,36" icon="0">
+        <style bsHCenter="" bsVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58020" range="56,59,178,14" title="" fcolor="103" font="1">
+        <style wsVisible="" ssVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58030" range="238,59,70,14" title="" fcolor="59780" font="1">
+        <style wsVisible="" ssVCenter="" ssRight="" />
+    </window>
+    <window class="WND_CLASS_PROGRESS" id="58050" range="56,79,252,4" picon="58071">
+        <style wsVisible="" psHorizontal="" />
+    </window>
+    <window class="WND_CLASS_BUTTON" id="58011" range="12,97,36,36" icon="0">
+        <style bsHCenter="" bsVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58021" range="56,101,178,14" title="" fcolor="103" font="1">
+        <style wsVisible="" ssVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58031" range="238,101,70,14" title="" fcolor="59780" font="1">
+        <style wsVisible="" ssVCenter="" ssRight="" />
+    </window>
+    <window class="WND_CLASS_PROGRESS" id="58051" range="56,121,252,4" picon="58071">
+        <style wsVisible="" psHorizontal="" />
+    </window>
+    <window class="WND_CLASS_BUTTON" id="58012" range="12,139,36,36" icon="0">
+        <style bsHCenter="" bsVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58022" range="56,143,178,14" title="" fcolor="103" font="1">
+        <style wsVisible="" ssVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58032" range="238,143,70,14" title="" fcolor="59780" font="1">
+        <style wsVisible="" ssVCenter="" ssRight="" />
+    </window>
+    <window class="WND_CLASS_PROGRESS" id="58052" range="56,163,252,4" picon="58071">
+        <style wsVisible="" psHorizontal="" />
+    </window>
+    <window class="WND_CLASS_BUTTON" id="58013" range="12,181,36,36" icon="0">
+        <style bsHCenter="" bsVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58023" range="56,185,178,14" title="" fcolor="103" font="1">
+        <style wsVisible="" ssVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58033" range="238,185,70,14" title="" fcolor="59780" font="1">
+        <style wsVisible="" ssVCenter="" ssRight="" />
+    </window>
+    <window class="WND_CLASS_PROGRESS" id="58053" range="56,205,252,4" picon="58071">
+        <style wsVisible="" psHorizontal="" />
+    </window>
+    <window class="WND_CLASS_BUTTON" id="58014" range="12,223,36,36" icon="0">
+        <style bsHCenter="" bsVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58024" range="56,227,178,14" title="" fcolor="103" font="1">
+        <style wsVisible="" ssVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58034" range="238,227,70,14" title="" fcolor="59780" font="1">
+        <style wsVisible="" ssVCenter="" ssRight="" />
+    </window>
+    <window class="WND_CLASS_PROGRESS" id="58054" range="56,247,252,4" picon="58071">
+        <style wsVisible="" psHorizontal="" />
+    </window>
+    <window class="WND_CLASS_BUTTON" id="58015" range="12,265,36,36" icon="0">
+        <style bsHCenter="" bsVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58025" range="56,269,178,14" title="" fcolor="103" font="1">
+        <style wsVisible="" ssVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58035" range="238,269,70,14" title="" fcolor="59780" font="1">
+        <style wsVisible="" ssVCenter="" ssRight="" />
+    </window>
+    <window class="WND_CLASS_PROGRESS" id="58055" range="56,289,252,4" picon="58071">
+        <style wsVisible="" psHorizontal="" />
+    </window>
+    <window class="WND_CLASS_BUTTON" id="58016" range="12,307,36,36" icon="0">
+        <style bsHCenter="" bsVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58026" range="56,311,178,14" title="" fcolor="103" font="1">
+        <style wsVisible="" ssVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58036" range="238,311,70,14" title="" fcolor="59780" font="1">
+        <style wsVisible="" ssVCenter="" ssRight="" />
+    </window>
+    <window class="WND_CLASS_PROGRESS" id="58056" range="56,331,252,4" picon="58071">
+        <style wsVisible="" psHorizontal="" />
+    </window>
+    <window class="WND_CLASS_BUTTON" id="58017" range="12,349,36,36" icon="0">
+        <style bsHCenter="" bsVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58027" range="56,353,178,14" title="" fcolor="103" font="1">
+        <style wsVisible="" ssVCenter="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58037" range="238,353,70,14" title="" fcolor="59780" font="1">
+        <style wsVisible="" ssVCenter="" ssRight="" />
+    </window>
+    <window class="WND_CLASS_PROGRESS" id="58057" range="56,373,252,4" picon="58071">
+        <style wsVisible="" psHorizontal="" />
+    </window>
+    <window class="WND_CLASS_STATIC" id="58003" range="12,398,200,14" title="" fcolor="59781" font="1">
+        <style wsVisible="" ssVCenter="" />
+    </window>
+    <window class="WND_CLASS_BUTTON" id="58006" range="228,398,14,14" title="" icon="2569" tooltip="10040" tooltext="Previous">
+        <style wsVisible="" wsTab="" />
+        <OnCommand>OnBotinAnterior</OnCommand>
+    </window>
+    <window class="WND_CLASS_STATIC" id="58005" range="246,398,44,14" title="" fcolor="103" font="1">
+        <style wsVisible="" ssVCenter="" ssHCenter="" />
+    </window>
+    <window class="WND_CLASS_BUTTON" id="58007" range="294,398,14,14" title="" icon="2571" tooltip="10040" tooltext="Next">
+        <style wsVisible="" wsTab="" />
+        <OnCommand>OnBotinSiguiente</OnCommand>
+    </window>
+    <window class="WND_CLASS_BASE" id="58004" range="0,0,320,420" icon="58070">
+        <style wsVisible="" />
+    </window>
+    <icon id="58070" dir="\wnd01\" normal="aolat_botin_fondo" focus="normal" down="normal" disable="normal" />
+    <icon id="58071" dir="\wnd01\" normal="aolat_botin_barra" focus="normal" down="normal" disable="normal" />
+    <!-- /aolat lista de botin -->
 </root>
