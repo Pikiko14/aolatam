@@ -2831,9 +2831,14 @@ def actualizar_ranura(char_id: int, ranura: int, item_id: int, cant: int,
     """
     if not item_id or int(item_id) <= 0:
         return vaciar_ranura(dueno if dueno is not None else char_id, ranura)
-    return (struct.pack('<HI', 0x001B, 1)
-            + _entrada(char_id, ranura, item_id, cant, inst, dueno,
-                       mascota=mascota))
+    linea = (struct.pack('<HI', 0x001B, 1)
+             + _entrada(char_id, ranura, item_id, cant, inst, dueno,
+                        mascota=mascota))
+    # El "Sign:" de los Mark Portal Scroll (la marca de la Mark Stone): sin esto, al gastar uno del monton los que
+    # quedaban volvian a decir "Sign: none" ("deberia decirme el mapa guardado", 01/12/2026).
+    if mascota is None:
+        linea = marcar_maple(linea, None, char_id)
+    return linea
 
 
 # ------------------------------------------------- entrega de un item

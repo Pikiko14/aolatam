@@ -33,7 +33,7 @@ def session(casa, inventory=None):
     sent = []
     p = SimpleNamespace(char_id=casa.owner_id, entity_id=1001, nombre=casa.owner_name,
                         stage=500, nivel=302, habilidades=[(26, 100, 0)],
-                        buffs={}, casa=casa.serializar(), mejoras={}, inventario={}, tile_x=85, tile_y=25)
+                        buffs={}, casa=casa.serializar(), mejoras={}, inventario={376: 10115}, tile_x=85, tile_y=25)
     s = SimpleNamespace(personaje=p, casa_visitando=casa,
                         inventario={} if inventory is None else inventory,
                         cantidades={}, instancias={}, house_furnishing=False,

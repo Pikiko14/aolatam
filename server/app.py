@@ -6199,6 +6199,9 @@ def _casa_tick_limpieza(ses, now=None, flush=False):
     p = getattr(ses, 'personaje', None)
     if p is None:
         return
+    # Sin escritura en la 376 no hay casa: no se crea una solo por estar conectado (01/12/2026, los nuevos no tienen).
+    if not (getattr(p, 'inventario', None) or {}).get(casas.SLOT_DEED):
+        return
     now = time.monotonic() if now is None else now
     previous = getattr(ses, 'house_online_tick', None)
     if getattr(ses, 'house_online_character', None) != p.char_id:

@@ -308,11 +308,12 @@ def secuencia(p: Personaje):
             # inventario del personaje que se grabo; ahora se arma con el del
             # jugador, asi que cada item aparece en su ranura.
             import inventario as _inv
-            # Asegurar deed activa en slot 376 para WND_HOUSEINFO (Take Back sub_622D90 / Show)
-            deed_activa = 10115
-            if getattr(p, 'casa', None) and isinstance(p.casa, dict):
-                deed_activa = int(p.casa.get('deed_id') or 10115)
-            p.inventario[376] = deed_activa
+            # La escritura de la casa (ranura 376, WND_HOUSEINFO: Take Back sub_622D90 / Show) solo si ya tiene una.
+            # Antes se ponia la 10115 a todos al entrar: "que no de ninguna casa a los personajes nuevos" (01/12/2026).
+            # La casa se consigue usando una escritura (app: va a la 376). Los que ya la tenian la conservan.
+            if p.inventario.get(376):
+                if getattr(p, 'casa', None) and isinstance(p.casa, dict) and p.casa.get('deed_id'):
+                    p.inventario[376] = int(p.casa['deed_id'])
             _instancias = _inv.sincronizar_instancias(p)
             # Con la cantidad de cada cosa: el oro vive en la ranura 0 y su
             # item_id siempre es 1 (ITEM_ORO) y su cantidad es p.oro.
