@@ -20,7 +20,9 @@ sys.path.insert(0, str(RAIZ / 'tools' / 'editor_mapas'))
 # 12/11/2026, "aca igual cambia el logo y la imagen de fondo": la misma imagen que el launcher (launcher/arte).
 ORIGEN = RAIZ / 'launcher' / 'arte' / 'cielo.webp'
 SALIDA = RAIZ / 'parches' / 'extras' / 'shape' / 'log' / 'w038_01.shp'
-ANCHO, ALTO = 1573, 768
+# 01/12/2026, "aca tambien se ve eso negro": 1920 x 1080. El juego la centra en horizontal y la pega arriba, asi que en
+# 1920 x 1080 cubre toda la pantalla y en las chicas se ve su centro (sin el borde de abajo).
+ANCHO, ALTO = 1920, 1080
 ARRIBA = 0.25           # de lo que sobra en alto, esta parte se quita de arriba y el resto de abajo
 
 
@@ -59,28 +61,28 @@ def cubrir(im: Image.Image) -> Image.Image:
     return im.crop((x, y, x + ANCHO, y + ALTO))
 
 
-def main():
-    cliente = sys.argv[1] if len(sys.argv) > 1 else r'C:\AO\Angels Online'
-    sys.argv = [sys.argv[0], cliente]
-    import editor_mapas as em
-    em.cargar()
-    b = bytearray(em.datos('shape/log/w038_01.shp'))
-    h = struct.unpack_from('<20I', b, 0)
-    assert (h[2], h[3], h[5], h[6]) == (2, 512, ANCHO, ALTO), 'el fondo del cliente no es el que se espera'
-    px = cubrir(Image.open(ORIGEN)).load()
+def escribir(im: Image.Image) -> bytes:
+    """El SHP de 16 bits del fondo, entero: cabecera de 80 bytes como la del cliente, una tirada por fila (+ su fin) y los
+    pixeles fila a fila. Medido en el w038_01 original (1573 x 768): [TLHS, 1, 2, 512, 0, ancho, alto, ancla x = ancho,
+    0, 2 * alto, ancho * alto, inicio de pixeles x2]; filas de 16 bytes (cnt, x0, off; 0, 0xFFFF, 0)."""
+    px = im.load()
+    tabla = 80
+    filas = tabla + 4 * ALTO
+    pix = filas + 16 * ALTO
+    cab = struct.pack('<20I', 0x53484C54, 1, 2, 512, 0, ANCHO, ALTO, ANCHO, 0, 2 * ALTO, ANCHO * ALTO, pix, pix,
+                      0, 0, 0, 0, 0, 0, 0)
+    b = bytearray(cab)
+    b += b''.join(struct.pack('<I', filas + 16 * y) for y in range(ALTO))
+    b += b''.join(struct.pack('<HHIHHI', ANCHO, 0, pix + 2 * ANCHO * y, 0, 0xFFFF, 0) for y in range(ALTO))
     for y in range(ALTO):
-        o = struct.unpack_from('<I', b, 80 + 4 * y)[0]
-        while True:
-            cnt, x0, off = struct.unpack_from('<HHI', b, o)
-            o += 8
-            if x0 == 0xFFFF or (cnt == 0 and off == 0):
-                break
-            for i in range(cnt):
-                if x0 + i < ANCHO:
-                    struct.pack_into('<H', b, off + 2 * i, _a565(*px[x0 + i, y]))
+        b += b''.join(struct.pack('<H', _a565(*px[x, y])) for x in range(ANCHO))
+    return bytes(b)
+
+
+def main():
     SALIDA.parent.mkdir(parents=True, exist_ok=True)
-    SALIDA.write_bytes(bytes(b))
-    print('escrito', SALIDA.relative_to(RAIZ))
+    SALIDA.write_bytes(escribir(cubrir(Image.open(ORIGEN))))
+    print('escrito', SALIDA.relative_to(RAIZ), ANCHO, ALTO)
 
 
 if __name__ == '__main__':

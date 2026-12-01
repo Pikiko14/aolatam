@@ -24290,6 +24290,16 @@ class Servidor:
             # porque los bytes altos son cero, pero rompe la 0x0c.
             accion = cuerpo[0]
             parametro = struct.unpack_from('<I', cuerpo, 1)[0]
+            if accion == 0x0c and ses.personaje:
+                # "si clickeo un mob la barra sale en blanco, cuando doy el primer hit apenas veo la vida" (01/12/2026):
+                # el cliente pinta la barra del objetivo con el 0x0013 kind 0 (vida en %), que solo llegaba con el
+                # golpe. Se manda ya con el clic, aunque este lejos.
+                _m_sel = (getattr(ses, 'monstruos', None) or {}).get(parametro)
+                if _m_sel is not None and getattr(_m_sel, 'hp_max', 0):
+                    import combate as _cb_sel
+                    _pct = max(1 if _m_sel.hp > 0 else 0,
+                               min(100, -(-int(_m_sel.hp) * 100 // int(_m_sel.hp_max))))
+                    ses.enviar(_cb_sel.atributo(parametro, _pct, _cb_sel.VIDA))
             if accion==70 and ses.personaje:
                 __import__('star_blessing').accion(ses,parametro)
                 return

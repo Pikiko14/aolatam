@@ -41,6 +41,13 @@ FIN_EN, FIN_ORIGINAL, FIN_SIGUE = 0x56E08B, bytes.fromhex('8b4df081c14810000051'
 CAMPO = 0x1048
 MALLOC = 0x80B500
 FILAS = 8192
+# LA SUPERFICIE DE LA PANTALLA (clase 0x6DFBA0, la [+0x1044] de la vista) tiene OTRA tabla fija de 0x420 filas, en su
+# +0x70, que llenan 0x6E0530 y 0x6E0610 con tantas filas como alto tiene. Con 1080 de alto escribia detras del objeto
+# (0x10F0 bytes, reservado en 0x56DF13) y rompia el monton: el cuelgue al hablar, el crash al liberar la superficie
+# (0x6DFC8B, en ntdll) y la tabla de mensajes pisada (eip 0x21 con el 0x01A0) del 30/11/2026. Se reserva con sitio
+# para FILAS filas y el constructor las pone todas a cero.
+SUP_TAM_EN, SUP_TAM_ORIGINAL = 0x56DF13, bytes.fromhex('68f0100000')
+SUP_CERO_EN, SUP_CERO_ORIGINAL = 0x6DFC4E, bytes.fromhex('817dfc20040000')
 CABEZA = 64
 RELLENO = 16384         # bytes de la fila de relleno (8192 pixeles; las filas apuntan a su mitad)
 
@@ -115,7 +122,7 @@ def parchear(d: bytes) -> bytes:
         raise SystemExit('ya lleva el parche de resoluciones')
     d = bytearray(d)
     for va, orig in ((LLENA_EN, LLENA_ORIGINAL), (DIBUJO_EN, DIBUJO_ORIGINAL), (SUP_EN, SUP_ORIGINAL),
-                      (FIN_EN, FIN_ORIGINAL)):
+                      (FIN_EN, FIN_ORIGINAL), (SUP_TAM_EN, SUP_TAM_ORIGINAL), (SUP_CERO_EN, SUP_CERO_ORIGINAL)):
         o = _off(d, va)
         if d[o:o + len(orig)] != orig:
             raise SystemExit('%#x no es lo esperado: no es este angel.dat' % va)
@@ -146,6 +153,10 @@ def parchear(d: bytes) -> bytes:
     d[o:o + 10] = b'\xe9' + _rel(SUP_EN, e['sup']) + b'\x90' * 5
     o = _off(d, FIN_EN)
     d[o:o + 10] = b'\xe9' + _rel(FIN_EN, e['fin']) + b'\x90' * 5
+    o = _off(d, SUP_TAM_EN)
+    d[o:o + 5] = b'\x68' + struct.pack('<I', 0x70 + FILAS * 4)          # push tamano del objeto superficie
+    o = _off(d, SUP_CERO_EN)
+    d[o:o + 7] = bytes.fromhex('817dfc') + struct.pack('<I', FILAS)      # cmp [ebp-4], FILAS
     return bytes(d)
 
 

@@ -18,7 +18,7 @@ sys.path.insert(0, str(RAIZ / 'tools'))
 import mascota_abismo as ma  # noqa: E402
 
 SALIDA = RAIZ / 'parches' / 'extras' / 'shape' / 'logo'
-TAMANOS = {'logo01a': (800, 600), 'logo01b': (1024, 768), 'logo01c': (1280, 800)}
+TAMANOS = {'logo01a': (800, 600), 'logo01b': (1024, 768), 'logo01c': (1920, 1080)}   # 01/12/2026: 1920 x 1080 ("que esto se vea completo"); el juego la centra, en 1280 x 800 se ve el centro
 ORO_CLARO, ORO, ORO_OSCURO = (255, 243, 196), (246, 205, 106), (196, 138, 44)
 NOCHE = (7, 20, 64)
 
