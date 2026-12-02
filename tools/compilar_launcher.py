@@ -29,9 +29,12 @@ SALIDA = RAIZ / 'parches' / 'launcher_propio'
 EXE = 'AngelsLauncher.exe'
 FRAMEWORK = pathlib.Path(os.environ.get('WINDIR', r'C:\Windows')) / 'Microsoft.NET' / 'Framework64' / 'v4.0.30319'
 # Sube este numero al cambiar el launcher: los jugadores lo reciben solos (por el sha256, no por el numero).
-VERSION_LAUNCHER = '1.0.5'               # 1.0.5: imagen del cielo y emblema nuevo (12/11/2026). 1.0.4: pone en server.xml la IP del servidor (ip y fip) para mudar de VPS (04/11/2026)
+VERSION_LAUNCHER = '1.1.0'               # 1.1.0: cabecera con el logo, noticias con miniaturas, botones de Discord y web y carrusel de banners (02/12/2026). 1.0.5: imagen del cielo y emblema nuevo (12/11/2026). 1.0.4: pone en server.xml la IP del servidor (ip y fip) para mudar de VPS (04/11/2026)
 # El nombre del servidor que pinta el cliente (server.xml, 名稱): el launcher lo pone al lanzar el juego.
 NOMBRE_SERVIDOR = 'AOF'
+# Los botones de la ventana (02/12/2026).
+WEB = 'https://aoforever.tech/'
+DISCORD = 'https://discord.gg/pPPQ7TF6X'
 
 
 def _cadena(s):
@@ -51,9 +54,10 @@ def compilar(ip, puerto, titulo, subtitulo, destino=SALIDA):
             '  public const string Servidor = %s;\n  public const int Puerto = %d;\n'
             '  public const string Titulo = %s;\n  public const string Subtitulo = %s;\n'
             '  public const string VersionLauncher = %s;\n  public const string ArchivoLauncher = %s;\n'
-            '  public const string NombreServidor = %s;\n }\n}\n'
+            '  public const string NombreServidor = %s;\n'
+            '  public const string Web = %s;\n  public const string Discord = %s;\n }\n}\n'
             % (_cadena(ip), int(puerto), _cadena(titulo), _cadena(subtitulo), _cadena(VERSION_LAUNCHER), _cadena(EXE),
-               _cadena(NOMBRE_SERVIDOR)),
+               _cadena(NOMBRE_SERVIDOR), _cadena(WEB), _cadena(DISCORD)),
             encoding='utf-8')
         args = [str(csc), '/nologo', '/target:winexe', '/optimize+', '/platform:anycpu', '/codepage:65001',
                 '/out:' + str(destino / EXE),
@@ -62,9 +66,11 @@ def compilar(ip, puerto, titulo, subtitulo, destino=SALIDA):
         icono = FUENTES / 'icono.ico'
         if icono.exists():
             args.append('/win32icon:' + str(icono))
-        fondo = FUENTES / 'fondo.jpg'          # la imagen de fondo va dentro del exe (Ventana.ComponerFondo)
-        if fondo.exists():
-            args.append('/resource:%s,AngelsLauncher.fondo.jpg' % fondo)
+        # Las imagenes van dentro del exe (Ventana.Recurso): cabecera, miniaturas de noticias y banners
+        # (tools/arte_launcher.py). fondo.jpg es la del launcher 1.0.x y ya no se usa.
+        for img in sorted(FUENTES.glob('*.jpg')):
+            if img.name != 'fondo.jpg':
+                args.append('/resource:%s,AngelsLauncher.%s' % (img, img.name))
         args += [str(f) for f in sorted(FUENTES.glob('*.cs'))] + [str(config)]
         r = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace')
         if r.returncode:
