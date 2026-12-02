@@ -1,4 +1,4 @@
-// La ventana del launcher, dibujada a mano (GDI+): cabecera con el logo, noticias, JUGAR, Discord/web, banners y progreso.
+// La ventana del launcher, dibujada a mano (GDI+): cabecera con logo e iconos, carrusel, novedades y franja con JUGAR.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -28,13 +28,14 @@ namespace AngelsLauncher
         static readonly Color OroClaro = Color.FromArgb(255, 238, 170);
 
         // ---- zonas
-        // 02/12/2026 (launcher 1.1.0): cabecera con el logo arriba, noticias a la izquierda y a la derecha JUGAR, los
-        // botones de Discord, web, reparar y carpeta y un carrusel de banners; la barra de progreso abajo del todo.
-        Rectangle rCerrar, rMinimizar, rJugar, rNoticias, rFilas, rVerTodas, rBanner, rBarra;
+        // 02/12/2026 (launcher 1.1.0), disposicion propia: cabecera con el logo a la izquierda y Discord, web, reparar y
+        // carpeta como iconos redondos a la derecha; debajo el carrusel grande a la izquierda y las noticias (con la fecha
+        // en una placa) a la derecha; abajo una franja con el estado del servidor, el progreso y JUGAR.
+        Rectangle rCerrar, rMinimizar, rJugar, rNoticias, rFilas, rVerTodas, rBanner, rPie, rBarra;
         Rectangle[] rIconos;
         static readonly string[] Iconos = { "discord", "web", "reparar", "carpeta" };
         static readonly string[] NombresIconos = { "DISCORD", "WEB", "REPARAR", "CARPETA" };
-        const int AltoCabecera = 250, FilaNoticia = 58, MaxNoticias = 4;
+        const int AltoCabecera = 220, FilaNoticia = 52, MaxNoticias = 4, Redondo = 50;
         const float SegundosBanner = 5f;
 
         // ---- estado (lo tocan el hilo de trabajo y el de la ventana: se lee y escribe con lock)
@@ -55,7 +56,6 @@ namespace AngelsLauncher
         float tiempo;
 
         // ---- imagenes metidas en el exe (tools/arte_launcher.py), ya escaladas a su tamano en pantalla
-        readonly List<Bitmap> minis = new List<Bitmap>();
         readonly List<Bitmap> banners = new List<Bitmap>();
 
         public Ventana()
@@ -73,21 +73,16 @@ namespace AngelsLauncher
 
             rCerrar = new Rectangle(Width - 46, 14, 30, 30);
             rMinimizar = new Rectangle(Width - 84, 14, 30, 30);
-            rNoticias = new Rectangle(24, 264, 470, 316);
-            rFilas = new Rectangle(rNoticias.X + 14, rNoticias.Y + 46, rNoticias.Width - 28, MaxNoticias * FilaNoticia);
-            rVerTodas = new Rectangle(rNoticias.X + rNoticias.Width / 2 - 62, rNoticias.Bottom - 36, 124, 26);
-            rJugar = new Rectangle(514, 264, 442, 76);
             rIconos = new Rectangle[Iconos.Length];
-            for (int i = 0; i < Iconos.Length; i++) rIconos[i] = new Rectangle(514 + i * 113, 352, 103, 84);
-            rBanner = new Rectangle(514, 448, 442, 110);
-            rBarra = new Rectangle(24, 614, 932, 10);
-
-            for (int i = 0; ; i++)
-            {
-                var b = Recurso("mini" + i + ".jpg", 72, 46);
-                if (b == null) break;
-                minis.Add(b);
-            }
+            int x0 = Width - 24 - Iconos.Length * Redondo - (Iconos.Length - 1) * 18;
+            for (int i = 0; i < Iconos.Length; i++) rIconos[i] = new Rectangle(x0 + i * (Redondo + 18), 136, Redondo, Redondo);
+            rBanner = new Rectangle(24, AltoCabecera + 18, 560, 260);
+            rNoticias = new Rectangle(604, AltoCabecera + 18, 352, 260);
+            rFilas = new Rectangle(rNoticias.X + 12, rNoticias.Y + 46, rNoticias.Width - 24, MaxNoticias * FilaNoticia);
+            rVerTodas = new Rectangle(rNoticias.Right - 104, rNoticias.Y + 12, 90, 22);
+            rPie = new Rectangle(24, rBanner.Bottom + 16, Width - 48, Height - rBanner.Bottom - 32);
+            rJugar = new Rectangle(rPie.Right - 272, rPie.Y + 12, 260, rPie.Height - 24);
+            rBarra = new Rectangle(rPie.X + 18, rPie.Bottom - 28, rJugar.X - rPie.X - 44, 10);
             for (int i = 0; ; i++)
             {
                 var b = Recurso("banner" + i + ".jpg", rBanner.Width, rBanner.Height);
@@ -329,11 +324,16 @@ namespace AngelsLauncher
             }
 
             Fondo(g);
-            Cabecera(g, vServ, vLoc, ocupado);
+            // fondo detras de los botones de la ventana para que se vean sobre la ilustracion
+            using (var camino = Redondeado(new Rectangle(rMinimizar.X - 6, rMinimizar.Y - 4, rCerrar.Right - rMinimizar.X + 12, 38), 19))
+            using (var b = new SolidBrush(Color.FromArgb(150, 8, 14, 40)))
+                g.FillPath(b, camino);
             BotonVentana(g, rMinimizar, "minimizar");
             BotonVentana(g, rCerrar, "cerrar");
+            BotonesRedondos(g, ocupado);
+            Banner(g);
             PanelNoticias(g, nots);
-            PanelDerecho(g, ok, ocupado);
+            Pie(g, vServ, vLoc, ok, ocupado);
             Barra(g, est, prog, fallo);
         }
 
@@ -384,40 +384,6 @@ namespace AngelsLauncher
                 g.DrawPath(pen, borde);
         }
 
-        // Abajo en la cabecera: el estado del servidor a la izquierda y las versiones a la derecha.
-        void Cabecera(Graphics g, string vServ, string vLoc, bool ocupado)
-        {
-            // fondo detras de los botones de la ventana para que se vean sobre la ilustracion
-            using (var camino = Redondeado(new Rectangle(rMinimizar.X - 6, rMinimizar.Y - 4, rCerrar.Right - rMinimizar.X + 12, 38), 19))
-            using (var b = new SolidBrush(Color.FromArgb(150, 8, 14, 40)))
-                g.FillPath(b, camino);
-
-            Color c; string t;
-            if (vServ.Length > 0) { c = Color.FromArgb(80, 230, 110); t = "EN LÍNEA"; }
-            else if (ocupado) { c = Oro; t = "CONECTANDO..."; }
-            else { c = Color.FromArgb(255, 96, 96); t = "SIN CONEXIÓN"; }
-            int y = AltoCabecera - 32;
-            using (var f = new Font("Segoe UI", 9.5f, FontStyle.Bold))
-            using (var bS = new SolidBrush(TextoSuave))
-            using (var bC = new SolidBrush(c))
-            {
-                g.DrawString("SERVIDOR:", f, bS, 26, y);
-                float x = 26 + g.MeasureString("SERVIDOR:", f).Width + 4;
-                Resplandor(g, new RectangleF(x - 5, y + 1, 20, 20), Color.FromArgb(160, c));
-                g.FillEllipse(bC, x, y + 6, 10, 10);
-                g.DrawString(t, f, bC, x + 15, y);
-
-                string v = "VERSIÓN: " + (vLoc.Length > 0 ? vLoc : vServ.Length > 0 ? vServ : "--");
-                using (var sf = new StringFormat { Alignment = StringAlignment.Far })
-                using (var f2 = new Font("Segoe UI", 8))
-                using (var b2 = new SolidBrush(Color.FromArgb(150, 255, 255, 255)))
-                {
-                    g.DrawString(v, f, bS, new RectangleF(0, y - 8, Width - 26, 20), sf);
-                    g.DrawString("Launcher " + Config.VersionLauncher, f2, b2, new RectangleF(0, y + 12, Width - 26, 18), sf);
-                }
-            }
-        }
-
         static void Resplandor(Graphics g, RectangleF r, Color c)
         {
             using (var camino = new GraphicsPath())
@@ -454,6 +420,47 @@ namespace AngelsLauncher
             }
         }
 
+        // La franja de abajo: estado del servidor y versiones, lo que se esta haciendo y la barra; JUGAR a la derecha.
+        void Pie(Graphics g, string vServ, string vLoc, bool ok, bool ocupado)
+        {
+            using (var camino = Redondeado(rPie, 16))
+            {
+                using (var b = new SolidBrush(Color.FromArgb(185, 8, 14, 40))) g.FillPath(b, camino);
+                using (var pen = new Pen(Color.FromArgb(90, 255, 214, 130))) g.DrawPath(pen, camino);
+            }
+            Color c; string t;
+            if (vServ.Length > 0) { c = Color.FromArgb(80, 230, 110); t = "En línea"; }
+            else if (ocupado) { c = Oro; t = "Conectando..."; }
+            else { c = Color.FromArgb(255, 96, 96); t = "Sin conexión"; }
+            int x = rPie.X + 18, y = rPie.Y + 14;
+            using (var f = new Font("Segoe UI", 9.5f, FontStyle.Bold))
+            using (var fS = new Font("Segoe UI", 9))
+            using (var bS = new SolidBrush(Color.FromArgb(170, 214, 214, 236)))
+            using (var bC = new SolidBrush(c))
+            {
+                Resplandor(g, new RectangleF(x - 5, y + 1, 20, 20), Color.FromArgb(160, c));
+                g.FillEllipse(bC, x, y + 6, 10, 10);
+                g.DrawString("Servidor " + t, f, bC, x + 15, y);
+                float xv = x + 15 + g.MeasureString("Servidor " + t, f).Width + 14;
+                string v = "Versión " + (vLoc.Length > 0 ? vLoc : vServ.Length > 0 ? vServ : "--") + "   ·   Launcher " + Config.VersionLauncher;
+                g.DrawString(v, fS, bS, xv, y + 1);
+            }
+            BotonFantasia(g, rJugar, 16, ok && !ocupado, sobre == "jugar" && ok && !ocupado, true);
+            using (var f = new Font("Georgia", 22, FontStyle.Bold))
+            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            {
+                bool activo = ok && !ocupado;
+                string tj = ocupado ? "ESPERA..." : "J U G A R";
+                var rt = new RectangleF(rJugar.X, rJugar.Y + 1, rJugar.Width, rJugar.Height);
+                using (var sombra = new SolidBrush(Color.FromArgb(150, 8, 20, 70)))
+                    g.DrawString(tj, f, sombra, new RectangleF(rt.X + 1.5f, rt.Y + 2.5f, rt.Width, rt.Height), sf);
+                using (var b = new LinearGradientBrush(rJugar, Color.White, activo ? OroClaro : Color.FromArgb(200, 200, 215), 90f))
+                    g.DrawString(tj, f, b, rt, sf);
+            }
+        }
+
+        static readonly string[] Meses = { "ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC" };
+
         static string PrimeraLinea(string texto)
         {
             foreach (var l in (texto ?? "").Split('\n'))
@@ -464,117 +471,101 @@ namespace AngelsLauncher
             return "";
         }
 
-        static string FechaCorta(string f)
+        // "2026-12-01" -> ("01", "DIC"); si no tiene ese formato, el texto tal cual arriba.
+        static void Placa(string f, out string dia, out string mes)
         {
             f = (f ?? "").Trim();
-            return f.Length >= 10 && f[4] == '-' ? f.Substring(5, 5) : f;
+            int m;
+            if (f.Length >= 10 && f[4] == '-' && int.TryParse(f.Substring(5, 2), out m) && m >= 1 && m <= 12)
+            { dia = f.Substring(8, 2); mes = Meses[m - 1]; }
+            else { dia = f.Length > 5 ? f.Substring(0, 5) : f; mes = ""; }
         }
 
         void PanelNoticias(Graphics g, List<Noticia> nots)
         {
-            using (var camino = Redondeado(rNoticias, 14))
+            using (var camino = Redondeado(rNoticias, 16))
             {
-                using (var b = new SolidBrush(Color.FromArgb(175, 10, 18, 48))) g.FillPath(b, camino);
-                using (var pen = new Pen(Color.FromArgb(110, 120, 170, 255))) g.DrawPath(pen, camino);
+                using (var b = new SolidBrush(Color.FromArgb(180, 10, 18, 48))) g.FillPath(b, camino);
+                using (var pen = new Pen(Color.FromArgb(90, 255, 214, 130))) g.DrawPath(pen, camino);
             }
-            using (var f = new Font("Segoe UI", 12, FontStyle.Bold))
-            using (var b = new SolidBrush(Color.White))
-                g.DrawString("NOTICIAS", f, b, rNoticias.X + 18, rNoticias.Y + 12);
-            using (var pen = new Pen(Color.FromArgb(60, 160, 190, 255)))
-                g.DrawLine(pen, rFilas.X, rFilas.Y - 6, rFilas.Right, rFilas.Y - 6);
+            using (var f = new Font("Georgia", 12, FontStyle.Bold))
+            using (var b = new SolidBrush(Oro))
+                g.DrawString("Novedades", f, b, rNoticias.X + 16, rNoticias.Y + 12);
+            bool enVer = sobre == "vertodas";
+            using (var f = new Font("Segoe UI", 8.5f, enVer ? FontStyle.Bold | FontStyle.Underline : FontStyle.Bold))
+            using (var b = new SolidBrush(enVer ? Color.White : AzulCielo))
+            using (var sf = new StringFormat { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center })
+                g.DrawString("Ver todas en la web ›", f, b, new RectangleF(rNoticias.X, rVerTodas.Y, rVerTodas.Right - rNoticias.X, rVerTodas.Height), sf);
 
             if (nots.Count == 0)
                 using (var f = new Font("Segoe UI", 10))
                 using (var b = new SolidBrush(TextoSuave))
                     g.DrawString("Cargando noticias...", f, b, rFilas.X + 4, rFilas.Y + 6);
 
-            using (var fTit = new Font("Segoe UI", 10.5f, FontStyle.Bold))
-            using (var fTxt = new Font("Segoe UI", 8.75f))
-            using (var fFecha = new Font("Segoe UI", 9, FontStyle.Bold))
+            using (var fDia = new Font("Georgia", 13, FontStyle.Bold))
+            using (var fMes = new Font("Segoe UI", 7, FontStyle.Bold))
+            using (var fTit = new Font("Segoe UI", 10, FontStyle.Bold))
+            using (var fTxt = new Font("Segoe UI", 8.5f))
             using (var bTit = new SolidBrush(Color.White))
-            using (var bTxt = new SolidBrush(Color.FromArgb(170, 214, 214, 236)))
-            using (var bFecha = new SolidBrush(AzulCielo))
+            using (var bTxt = new SolidBrush(Color.FromArgb(165, 214, 214, 236)))
+            using (var bDia = new SolidBrush(Color.FromArgb(40, 24, 8)))
             using (var una = new StringFormat(StringFormatFlags.NoWrap) { Trimming = StringTrimming.EllipsisCharacter })
-            using (var sfDer = new StringFormat { Alignment = StringAlignment.Far })
-            using (var linea = new Pen(Color.FromArgb(35, 255, 255, 255)))
+            using (var centro = new StringFormat { Alignment = StringAlignment.Center })
             {
                 for (int i = 0; i < nots.Count && i < MaxNoticias; i++)
                 {
                     var n = nots[i];
                     int y = rFilas.Y + i * FilaNoticia;
-                    var fila = new Rectangle(rFilas.X, y, rFilas.Width, FilaNoticia - 4);
-                    if (sobre == "noticia" + i)
-                        using (var camino = Redondeado(fila, 8))
-                        using (var b = new SolidBrush(Color.FromArgb(40, 120, 180, 255)))
-                            g.FillPath(b, camino);
-                    var rm = new Rectangle(fila.X + 4, y + 4, 72, 46);
-                    if (minis.Count > 0) g.DrawImageUnscaled(minis[i % minis.Count], rm.X, rm.Y);
-                    using (var pen = new Pen(Color.FromArgb(120, 255, 214, 130))) g.DrawRectangle(pen, rm);
-                    float x = rm.Right + 12, ancho = fila.Right - x - 54;
-                    g.DrawString(n.Titulo, fTit, bTit, new RectangleF(x, y + 6, ancho, 20), una);
-                    g.DrawString(PrimeraLinea(n.Texto), fTxt, bTxt, new RectangleF(x, y + 28, ancho, 18), una);
-                    g.DrawString(FechaCorta(n.Fecha), fFecha, bFecha, new RectangleF(fila.Right - 54, y + 8, 50, 18), sfDer);
-                    if (i < MaxNoticias - 1 && i < nots.Count - 1)
-                        g.DrawLine(linea, fila.X + 4, y + FilaNoticia - 2, fila.Right - 4, y + FilaNoticia - 2);
+                    var fila = new Rectangle(rFilas.X, y, rFilas.Width, FilaNoticia - 6);
+                    using (var camino = Redondeado(fila, 10))
+                    using (var b = new SolidBrush(sobre == "noticia" + i ? Color.FromArgb(70, 92, 178, 255) : Color.FromArgb(28, 255, 255, 255)))
+                        g.FillPath(b, camino);
+                    // la placa de la fecha, de oro
+                    var rp = new Rectangle(fila.X + 6, y + 5, 38, fila.Height - 10);
+                    string dia, mes;
+                    Placa(n.Fecha, out dia, out mes);
+                    using (var camino = Redondeado(rp, 7))
+                    using (var b = new LinearGradientBrush(rp, OroClaro, OroOscuro, 90f))
+                        g.FillPath(b, camino);
+                    g.DrawString(dia, fDia, bDia, new RectangleF(rp.X - 4, rp.Y + 1, rp.Width + 8, 22), centro);
+                    g.DrawString(mes, fMes, bDia, new RectangleF(rp.X - 4, rp.Y + 22, rp.Width + 8, 14), centro);
+                    float x = rp.Right + 10, ancho = fila.Right - x - 8;
+                    g.DrawString(n.Titulo, fTit, bTit, new RectangleF(x, y + 4, ancho, 20), una);
+                    g.DrawString(PrimeraLinea(n.Texto), fTxt, bTxt, new RectangleF(x, y + 24, ancho, 18), una);
                 }
             }
-
-            bool encima = sobre == "vertodas";
-            using (var camino = Redondeado(rVerTodas, 13))
-            {
-                using (var b = new SolidBrush(encima ? Color.FromArgb(230, 34, 70, 150) : Color.FromArgb(200, 14, 28, 72))) g.FillPath(b, camino);
-                using (var pen = new Pen(Color.FromArgb(encima ? 220 : 130, AzulCielo))) g.DrawPath(pen, camino);
-            }
-            using (var f = new Font("Segoe UI", 8.5f, FontStyle.Bold))
-            using (var b = new SolidBrush(Color.White))
-            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                g.DrawString("VER TODAS  ›", f, b, rVerTodas, sf);
         }
 
-        void PanelDerecho(Graphics g, bool ok, bool ocupado)
+        // Discord, web, reparar y carpeta: iconos redondos en la cabecera, con su nombre debajo.
+        void BotonesRedondos(Graphics g, bool ocupado)
         {
-            bool activo = ok && !ocupado;
-            bool encima = sobre == "jugar" && activo;
-            BotonFantasia(g, rJugar, 18, activo, encima, true);
-            using (var f = new Font("Georgia", 24, FontStyle.Bold))
-            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            {
-                string t = ocupado ? "ESPERA..." : "J U G A R";
-                var rt = new RectangleF(rJugar.X, rJugar.Y + 1, rJugar.Width, rJugar.Height);
-                using (var sombra = new SolidBrush(Color.FromArgb(150, 8, 20, 70)))
-                    g.DrawString(t, f, sombra, new RectangleF(rt.X + 1.5f, rt.Y + 2.5f, rt.Width, rt.Height), sf);
-                using (var b = new LinearGradientBrush(rJugar, Color.White, activo ? OroClaro : Color.FromArgb(200, 200, 215), 90f))
-                    g.DrawString(t, f, b, rt, sf);
-            }
-            for (int i = 0; i < Iconos.Length; i++)
-                BotonTarjeta(g, i, Iconos[i] != "reparar" || !ocupado);
-            Banner(g);
-        }
-
-        // Una tarjeta con su icono dibujado y el nombre debajo (Discord, Web, Reparar, Carpeta).
-        void BotonTarjeta(Graphics g, int i, bool activo)
-        {
-            var r = rIconos[i];
-            bool encima = activo && sobre == Iconos[i];
-            using (var camino = Redondeado(r, 12))
-            {
-                using (var b = new LinearGradientBrush(r, encima ? Color.FromArgb(235, 40, 74, 160) : Color.FromArgb(215, 22, 40, 96),
-                                                       encima ? Color.FromArgb(240, 14, 28, 80) : Color.FromArgb(225, 8, 16, 46), 90f))
-                    g.FillPath(b, camino);
-                var brillo = new Rectangle(r.X + 3, r.Y + 2, r.Width - 6, r.Height / 2);
-                using (var cb = Redondeado(brillo, 9))
-                using (var b = new LinearGradientBrush(brillo, Color.FromArgb(activo ? 45 : 20, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90f))
-                    g.FillPath(b, cb);
-                using (var pen = new Pen(Color.FromArgb(encima ? 230 : activo ? 120 : 60, OroClaro), encima ? 2f : 1.2f))
-                    g.DrawPath(pen, camino);
-            }
-            if (encima)
-                Resplandor(g, new RectangleF(r.X + r.Width / 2f - 34, r.Y + 2, 68, 56), Color.FromArgb(70, AzulCielo));
-            Icono(g, Iconos[i], r.X + r.Width / 2f, r.Y + 32, activo);
-            using (var f = new Font("Segoe UI", 8.5f, FontStyle.Bold))
-            using (var b = new SolidBrush(activo ? Color.White : Color.FromArgb(130, 200, 200, 215)))
+            using (var fN = new Font("Segoe UI", 8, FontStyle.Bold))
             using (var sf = new StringFormat { Alignment = StringAlignment.Center })
-                g.DrawString(NombresIconos[i], f, b, new RectangleF(r.X, r.Bottom - 26, r.Width, 20), sf);
+                for (int i = 0; i < Iconos.Length; i++)
+                {
+                    var r = rIconos[i];
+                    bool activo = Iconos[i] != "reparar" || !ocupado;
+                    bool encima = activo && sobre == Iconos[i];
+                    if (encima) Resplandor(g, RectangleF.Inflate(r, 14, 14), Color.FromArgb(120, AzulCielo));
+                    using (var b = new LinearGradientBrush(r, encima ? Color.FromArgb(240, 44, 84, 180) : Color.FromArgb(225, 20, 38, 96),
+                                                           Color.FromArgb(240, 8, 14, 44), 90f))
+                        g.FillEllipse(b, r);
+                    using (var b = new LinearGradientBrush(r, activo ? OroClaro : Color.FromArgb(180, 180, 190),
+                                                           activo ? OroOscuro : Color.FromArgb(100, 100, 115), 90f))
+                    using (var pen = new Pen(b, encima ? 3f : 2f))
+                        g.DrawEllipse(pen, r);
+                    var antes = g.Transform;
+                    float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f;
+                    g.TranslateTransform(cx, cy);
+                    g.ScaleTransform(0.78f, 0.78f);
+                    Icono(g, Iconos[i], 0, 0, activo);
+                    g.Transform = antes;
+                    var rt = new RectangleF(r.X - 20, r.Bottom + 5, r.Width + 40, 16);
+                    using (var sombra = new SolidBrush(Color.FromArgb(200, 4, 8, 24)))
+                        g.DrawString(NombresIconos[i], fN, sombra, new RectangleF(rt.X + 1, rt.Y + 1, rt.Width, rt.Height), sf);
+                    using (var b = new SolidBrush(activo ? Color.White : Color.FromArgb(150, 200, 200, 215)))
+                        g.DrawString(NombresIconos[i], fN, b, rt, sf);
+                }
         }
 
         static void Icono(Graphics g, string cual, float cx, float cy, bool activo)
@@ -672,10 +663,20 @@ namespace AngelsLauncher
                     g.DrawPath(pen, camino);
             }
             int actual = fundido > 0.5f ? (a + 1) % n : a;
-            float x0 = rBanner.X + rBanner.Width / 2f - (n * 16 - 8) / 2f;
+            // los puntos, dentro del banner abajo a la derecha: el actual alargado
+            float x0 = rBanner.Right - 18 - (n - 1) * 14 - 22;
             for (int i = 0; i < n; i++)
-                using (var b = new SolidBrush(i == actual ? AzulCielo : Color.FromArgb(90, 255, 255, 255)))
-                    g.FillEllipse(b, x0 + i * 16, rBanner.Bottom + 8, 8, 8);
+            {
+                float w = i == actual ? 22 : 8;
+                using (var camino = new GraphicsPath())
+                {
+                    camino.AddArc(x0, rBanner.Bottom - 20, 8, 8, 90, 180);
+                    camino.AddArc(x0 + w - 8, rBanner.Bottom - 20, 8, 8, 270, 180);
+                    camino.CloseFigure();
+                    using (var b = new SolidBrush(i == actual ? Oro : Color.FromArgb(150, 255, 255, 255))) g.FillPath(b, camino);
+                }
+                x0 += w + 6;
+            }
         }
 
         // Un boton de fantasia, a juego con el emblema: cristal azul (cielo arriba, hondo abajo, oscuro el chico), marco

@@ -3,9 +3,8 @@
 Todo sale del arte propio de la web (tools/web_sitio/assets) y va dentro del exe (tools/compilar_launcher.py mete todos los
 launcher/*.jpg como recursos; launcher/Ventana.cs los pinta). Al doble del tamano en pantalla, el exe los escala:
 
-    cabecera.jpg        la franja de arriba (980x250): ilustracion + logo Angels Online Forever
-    mini0..6.jpg        las miniaturas de las noticias (84x54), una por noticia, rotando
-    banner0..2.jpg      el carrusel de abajo a la derecha (442x110), con su texto pintado
+    cabecera.jpg        la franja de arriba (980x220): ilustracion con el logo Angels Online Forever a la izquierda
+    banner0..2.jpg      el carrusel grande de la izquierda (560x260), con su texto pintado abajo
 
     python tools/arte_launcher.py
     python tools/compilar_launcher.py --ip <IP-del-VPS> --probar
@@ -48,59 +47,48 @@ def texto_con_borde(d, xy, s, tam, relleno, borde=(14, 22, 70, 255), ancho=None,
     d.text(xy, s, font=f, fill=relleno, stroke_width=ancho or max(2, tam // 9), stroke_fill=borde, anchor=anchor)
 
 
+ALTO_CABECERA = 220
+
+
 def cabecera():
-    W, H = 980 * S, 250 * S
-    im = recorte(ilus(1), W, H, cx=.5, cy=.42)
-    # que el logo se lea: un velo azul suave en el centro y oscuro abajo (alli van servidor y version)
+    W, H = 980 * S, ALTO_CABECERA * S
+    im = recorte(ilus(2), W, H, cx=.5, cy=.38)
+    # el logo va a la izquierda: un velo azul por ese lado y oscuro abajo, donde empieza el cuerpo
     velo = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    dv = ImageDraw.Draw(velo)
-    dv.ellipse((W * .27, -H * .25, W * .73, H * 1.15), fill=(10, 20, 70, 120))
-    velo = velo.filter(ImageFilter.GaussianBlur(60))
-    im.alpha_composite(velo)
-    im.alpha_composite(degradado(W, H // 3, (8, 14, 40, 0), (8, 14, 40, 235)), (0, H - H // 3))
+    ImageDraw.Draw(velo).ellipse((-W * .12, -H * .4, W * .46, H * 1.3), fill=(8, 16, 60, 165))
+    im.alpha_composite(velo.filter(ImageFilter.GaussianBlur(70)))
+    im.alpha_composite(degradado(W, H // 3, (8, 14, 40, 0), (8, 14, 40, 220)), (0, H - H // 3))
     logo = Image.open(ARTE / 'logo-forever.webp').convert('RGBA')
-    alto = round(H * .80)
+    alto = round(H * .84)
     logo = logo.resize((round(logo.width * alto / logo.height), alto), Image.LANCZOS)
     sombra = Image.new('RGBA', logo.size, (0, 0, 0, 0))
     sombra.putalpha(logo.getchannel('A').point(lambda a: int(a * .7)))
     sombra = sombra.filter(ImageFilter.GaussianBlur(14))
-    x, y = (W - logo.width) // 2, round(H * .04)
+    x, y = 26 * S, round(H * .06)
     im.alpha_composite(sombra, (x + 6, y + 12))
     im.alpha_composite(logo, (x, y))
     im.convert('RGB').save(DST / 'cabecera.jpg', quality=90)
 
 
-MINIS = [(1, .55, .55), (2, .5, .4), (3, .45, .45), (5, .55, .4), (8, .45, .5), (7, .25, .5), (4, .5, .5)]
-
-
-def minis():
-    for i, (n, cx, cy) in enumerate(MINIS):
-        recorte(ilus(n), 84 * S, 54 * S, cx, cy, zoom=1.6).convert('RGB').save(DST / ('mini%d.jpg' % i), quality=88)
-
-
 BANNERS = [
-    (3, .5, .45, '¡Únete a la aventura!', 'Salva Eden con tus amigos'),
-    (5, .5, .4, 'Angel MOBA', 'Jiabli vs Raphael: torres, dragones y oro'),
+    (3, .55, .4, '¡Únete a la aventura!', 'Salva Eden con tus amigos'),
+    (5, .5, .35, 'Angel MOBA', 'Jiabli vs Raphael: torres, dragones y oro'),
     (7, .5, .45, 'Invita a un amigo', 'Gana 5.000 Angel Gold por cada uno'),
 ]
 
 
 def banners():
-    W, H = 442 * S, 110 * S
+    W, H = 560 * S, 260 * S
     for i, (n, cx, cy, titulo, sub) in enumerate(BANNERS):
         im = recorte(ilus(n), W, H, cx, cy)
-        im.alpha_composite(degradado(W, H, (6, 12, 40, 0), (6, 12, 40, 190)))
-        lado = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        ImageDraw.Draw(lado).rectangle((0, 0, W * .62, H), fill=(6, 14, 50, 150))
-        im.alpha_composite(lado.filter(ImageFilter.GaussianBlur(40)))
+        im.alpha_composite(degradado(W, H // 2, (6, 12, 40, 0), (6, 12, 40, 225)), (0, H - H // 2))
         d = ImageDraw.Draw(im)
-        texto_con_borde(d, (28 * S, 26 * S), titulo, 25 * S, (255, 236, 160, 255))
-        texto_con_borde(d, (30 * S, 64 * S), sub, 12 * S, (255, 255, 255, 255), ancho=3 * S)
+        texto_con_borde(d, (26 * S, H - 84 * S), titulo, 30 * S, (255, 236, 160, 255))
+        texto_con_borde(d, (28 * S, H - 42 * S), sub, 14 * S, (255, 255, 255, 255), ancho=3 * S)
         im.convert('RGB').save(DST / ('banner%d.jpg' % i), quality=90)
 
 
 if __name__ == '__main__':
     cabecera()
-    minis()
     banners()
     print('hecho:', sorted(p.name for p in DST.glob('*.jpg')))
