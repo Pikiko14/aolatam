@@ -1818,12 +1818,12 @@
         <OnCommand>OnPressRefreshSurround</OnCommand>
     </window>
     <!-- 988 HP低於欄位 -->
-    <window class="WND_CLASS_EDIT" id="988" range="65,391,24,12" fcolor="3" font="1" tpos="1, 1" limit="3">
+    <window class="WND_CLASS_EDIT" id="988" range="65,391,24,12" fcolor="106" font="1" tpos="1, 1" limit="3">
         <style wsVisible="" esNumber="" esHCenter="" esVCenter="" wsTab="" />
         <OnEditChange>OnEditLowHP</OnEditChange>
     </window>
     <!-- 989 MP低於欄位 -->
-    <window class="WND_CLASS_EDIT" id="989" range="250,391,24,12" fcolor="3" font="1" tpos="1, 1" limit="3">
+    <window class="WND_CLASS_EDIT" id="989" range="250,391,24,12" fcolor="106" font="1" tpos="1, 1" limit="3">
         <style wsVisible="" esNumber="" esHCenter="" esVCenter="" wsTab="" />
         <OnEditChange>OnEditLowMP</OnEditChange>
     </window>

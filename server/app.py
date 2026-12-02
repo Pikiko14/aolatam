@@ -14050,6 +14050,8 @@ class Servidor:
                 __import__('marcos_equipo').enviar(ses, forzar=True)   # esquinas de color de la ventana Gear
                 __import__('resoluciones').enviar(ses)       # 1280 X 768 / 1280 X 800 en System > Display
                 __import__('botin_ventana').enviar_lua(ses)  # la bolsa junto a la vida del monstruo
+                import canal_lua as _cl_desc                 # Angel Baby: sentarse bajo cierto %HP/%MP (lua/descanso.lua)
+                ses.enviar(_cl_desc.paquete((_cl_desc.CARPETA / 'descanso.lua').read_text(encoding='utf-8')))
             except Exception:
                 log.exception('contratos / hardcore: al conectar')
             # La Torre de Babel: el jefe del piso en la copia, o fuera si no hay corrida (torre_babel.py). Va aqui y no

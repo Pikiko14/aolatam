@@ -48,6 +48,12 @@ FILAS = 8192
 # para FILAS filas y el constructor las pone todas a cero.
 SUP_TAM_EN, SUP_TAM_ORIGINAL = 0x56DF13, bytes.fromhex('68f0100000')
 SUP_CERO_EN, SUP_CERO_ORIGINAL = 0x6DFC4E, bytes.fromhex('817dfc20040000')
+# LAS CAPAS DE BALDOSAS DEL MAPA (02/12/2026, crash en el Graduation Palace en 1920 x 1080, 0x49964F/0x499656): 0x499BD0
+# y 0x4989D0 recorren las baldosas que caben en la vista y leen la fila [mapa+0x150D4][fila] columna*7 sin mirar si
+# la fila (< [+0x4C]) o la columna (< [+0x48]) estan dentro del mapa (0x499740 si lo mira). Con una vista mas grande
+# que el mapa se salian y la baldosa basura (0xFFFF o una sin cargar) reventaba en 0x499640. Ahora se salta.
+CAPA1_EN, CAPA1_ORIGINAL, CAPA1_SIGUE, CAPA1_FUERA = 0x499C9C, bytes.fromhex('8d55e8528b45c8'), 0x499CA3, 0x499C72
+CAPA2_EN, CAPA2_ORIGINAL, CAPA2_SIGUE, CAPA2_FUERA = 0x498A1B, bytes.fromhex('8d55d0528b45cc'), 0x498A22, 0x4989FA
 CABEZA = 64
 RELLENO = 16384         # bytes de la fila de relleno (8192 pixeles; las filas apuntan a su mitad)
 
@@ -113,8 +119,24 @@ def _codigo(va):
     a.b('e8'); a.rel32('tabla_de')
     a.b('83c404 50')                                                 # add esp,4; push eax
     a.jmp(FIN_SIGUE)
+    # --- gancho 5: 0x499C9C, baldosa (columna [ebp-0xC], fila [ebp-4]) del mapa [ebp-0x38] solo si esta dentro
+    a.et('capa1')
+    a.b('8b45c8 8b4df4 3b4848 0f83'); a.rel32('capa1_fuera')        # mov eax,mapa; mov ecx,col; cmp ecx,[eax+0x48]; jae
+    a.b('8b4dfc 3b484c 0f83'); a.rel32('capa1_fuera')               # mov ecx,fila; cmp ecx,[eax+0x4c]; jae
+    a.b('8d55e8 52')                                                 # lo que pisa el salto: lea edx,[ebp-0x18]; push edx
+    a.jmp(CAPA1_SIGUE)
+    a.et('capa1_fuera')
+    a.jmp(CAPA1_FUERA)
+    # --- gancho 6: 0x498A1B, baldosa (columna [ebp+8]+[ebp-0xC], fila [ebp+0xC]) del mapa [ebp-0x34]
+    a.et('capa2')
+    a.b('8b45cc 8b4d08 034df4 3b4848 0f83'); a.rel32('capa2_fuera')
+    a.b('8b4d0c 3b484c 0f83'); a.rel32('capa2_fuera')
+    a.b('8d55d0 52')
+    a.jmp(CAPA2_SIGUE)
+    a.et('capa2_fuera')
+    a.jmp(CAPA2_FUERA)
     codigo = a.fin()
-    return codigo, {k: a.etiquetas[k] for k in ('llena', 'dibujo', 'tabla_de', 'sup', 'fin')}
+    return codigo, {k: a.etiquetas[k] for k in ('llena', 'dibujo', 'tabla_de', 'sup', 'fin', 'capa1', 'capa2')}
 
 
 def parchear(d: bytes) -> bytes:
@@ -122,7 +144,8 @@ def parchear(d: bytes) -> bytes:
         raise SystemExit('ya lleva el parche de resoluciones')
     d = bytearray(d)
     for va, orig in ((LLENA_EN, LLENA_ORIGINAL), (DIBUJO_EN, DIBUJO_ORIGINAL), (SUP_EN, SUP_ORIGINAL),
-                      (FIN_EN, FIN_ORIGINAL), (SUP_TAM_EN, SUP_TAM_ORIGINAL), (SUP_CERO_EN, SUP_CERO_ORIGINAL)):
+                      (FIN_EN, FIN_ORIGINAL), (SUP_TAM_EN, SUP_TAM_ORIGINAL), (SUP_CERO_EN, SUP_CERO_ORIGINAL),
+                      (CAPA1_EN, CAPA1_ORIGINAL), (CAPA2_EN, CAPA2_ORIGINAL)):
         o = _off(d, va)
         if d[o:o + len(orig)] != orig:
             raise SystemExit('%#x no es lo esperado: no es este angel.dat' % va)
@@ -153,6 +176,9 @@ def parchear(d: bytes) -> bytes:
     d[o:o + 10] = b'\xe9' + _rel(SUP_EN, e['sup']) + b'\x90' * 5
     o = _off(d, FIN_EN)
     d[o:o + 10] = b'\xe9' + _rel(FIN_EN, e['fin']) + b'\x90' * 5
+    for va, et in ((CAPA1_EN, 'capa1'), (CAPA2_EN, 'capa2')):
+        o = _off(d, va)
+        d[o:o + 7] = b'\xe9' + _rel(va, e[et]) + b'\x90\x90'
     o = _off(d, SUP_TAM_EN)
     d[o:o + 5] = b'\x68' + struct.pack('<I', 0x70 + FILAS * 4)          # push tamano del objeto superficie
     o = _off(d, SUP_CERO_EN)
