@@ -3,7 +3,7 @@
 Todo sale del arte propio de la web (tools/web_sitio/assets) y va dentro del exe (tools/compilar_launcher.py mete todos los
 launcher/*.jpg como recursos; launcher/Ventana.cs los pinta). Al doble del tamano en pantalla, el exe los escala:
 
-    cabecera.jpg        la franja de arriba (980x220): ilustracion con el logo Angels Online Forever a la izquierda
+    cabecera.jpg        la franja de arriba (980x220): ilustracion con el emblema (el del icono) y el nombre a la izquierda
     banner0..2.jpg      el carrusel grande de la izquierda (560x260), con su texto pintado abajo
 
     python tools/arte_launcher.py
@@ -58,15 +58,24 @@ def cabecera():
     ImageDraw.Draw(velo).ellipse((-W * .12, -H * .4, W * .46, H * 1.3), fill=(8, 16, 60, 165))
     im.alpha_composite(velo.filter(ImageFilter.GaussianBlur(70)))
     im.alpha_composite(degradado(W, H // 3, (8, 14, 40, 0), (8, 14, 40, 220)), (0, H - H // 3))
-    logo = Image.open(ARTE / 'logo-forever.webp').convert('RGBA')
-    alto = round(H * .84)
-    logo = logo.resize((round(logo.width * alto / logo.height), alto), Image.LANCZOS)
-    sombra = Image.new('RGBA', logo.size, (0, 0, 0, 0))
-    sombra.putalpha(logo.getchannel('A').point(lambda a: int(a * .7)))
+    # 02/12/2026, "este deberia ser el logo del launcher": el emblema redondo (el mismo del icono del exe) y el nombre al lado
+    emblema = Image.open(DST / 'emblema.png').convert('RGBA')
+    emblema = emblema.crop(emblema.getbbox())
+    lado = round(H * .86)
+    emblema = emblema.resize((lado, round(emblema.height * lado / emblema.width)), Image.LANCZOS)
+    sombra = Image.new('RGBA', emblema.size, (0, 0, 0, 0))
+    sombra.putalpha(emblema.getchannel('A').point(lambda a: int(a * .7)))
     sombra = sombra.filter(ImageFilter.GaussianBlur(14))
-    x, y = 26 * S, round(H * .06)
+    x, y = 22 * S, (H - emblema.height) // 2 - 4 * S
+    brillo = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(brillo).ellipse((x - 20 * S, y - 20 * S, x + lado + 20 * S, y + emblema.height + 20 * S), fill=(120, 200, 255, 90))
+    im.alpha_composite(brillo.filter(ImageFilter.GaussianBlur(30)))
     im.alpha_composite(sombra, (x + 6, y + 12))
-    im.alpha_composite(logo, (x, y))
+    im.alpha_composite(emblema, (x, y))
+    d = ImageDraw.Draw(im)
+    tx = x + lado + 18 * S
+    texto_con_borde(d, (tx, 62 * S), 'Angels Online', 34 * S, (255, 255, 255, 255), ancho=4 * S)
+    texto_con_borde(d, (tx + 2 * S, 106 * S), 'FOREVER', 40 * S, (255, 214, 110, 255), borde=(70, 30, 8, 255), ancho=4 * S)
     im.convert('RGB').save(DST / 'cabecera.jpg', quality=90)
 
 
