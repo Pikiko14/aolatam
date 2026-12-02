@@ -1,5 +1,10 @@
 [
   {
+    "fecha": "2026-12-02",
+    "titulo": "Angel Baby auto-rest and new launcher",
+    "texto": "Angel Baby can now sit to recover: tick Below %HP or Below %MP auto-rest and set the %, and your character sits until it is full again. Fixed a crash in small maps like Graduation Palace at 1920 X 1080. New launcher with Discord and website buttons."
+  },
+  {
     "fecha": "2026-12-01",
     "titulo": "Monster loot list",
     "texto": "Click a monster and press the bag next to its HP bar to see everything it can drop: each item with its picture, a gold or blue frame by rarity, and its drop chance with your current drop rate. It also shows how much gold it drops."
