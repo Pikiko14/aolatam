@@ -137,8 +137,8 @@ def _experiencia(ses, exp=0, skill=0):
         p.exp = max(int(p.exp or 0), combate.exp_para_nivel(p.nivel)) + int(exp)
         while p.nivel < combate.nivel_maximo() and p.exp >= combate.exp_para_nivel(p.nivel+1):
             p.nivel += 1
-            p.hp_max += 25
-            p.mp_max += 15
+            p.hp_max += 10   # por nivel (02/12/2026: antes 25)
+            p.mp_max += 5    # por nivel (02/12/2026: antes 15)
             ses.enviar(combate.atributo(p.entity_id, p.nivel, 29),
                        combate.efecto_level_up(p.entity_id))
         # A nivel alto el porcentaje pasa de 4.294 millones y el 0x000B (u32)

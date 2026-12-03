@@ -175,8 +175,8 @@ def poner_nivel(ses, n: int) -> str:
     cid = p.char_id
     p.nivel = n
     p.exp = 0
-    p.hp_max = max(p.hp_max, 500 + p.nivel * 25)
-    p.mp_max = max(p.mp_max, 300 + p.nivel * 15)
+    p.hp_max = max(p.hp_max, 500 + p.nivel * 10)
+    p.mp_max = max(p.mp_max, 300 + p.nivel * 5)
     p.hp = a._vida_max(p)
     p.mp = a._mana_max(p)
     import skills as _sk

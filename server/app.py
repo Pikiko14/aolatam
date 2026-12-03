@@ -4358,8 +4358,8 @@ def _procesar_muerte_monstruo(ses, m, yo, addr, espera=0.0):
                     exp_siguiente = _cb.exp_para_nivel(p.nivel + 1)
                     if exp_siguiente > 0 and p.exp >= exp_siguiente:
                         p.nivel += 1
-                        p.hp_max += 25
-                        p.mp_max += 15
+                        p.hp_max += 10   # por nivel (02/12/2026: antes 25)
+                        p.mp_max += 5    # por nivel (02/12/2026: antes 15)
                         subio_nivel = True
                     else:
                         break
@@ -22451,8 +22451,8 @@ class Servidor:
                 _sacar(ses, ranura, 1)
                 p.nivel = target_lv
                 p.exp = _cb.exp_para_nivel(p.nivel)
-                p.hp_max = max(p.hp_max, 500 + p.nivel * 25)
-                p.mp_max = max(p.mp_max, 300 + p.nivel * 15)
+                p.hp_max = max(p.hp_max, 500 + p.nivel * 10)
+                p.mp_max = max(p.mp_max, 300 + p.nivel * 5)
                 p.hp = _vida_max(p)
                 p.mp = _mana_max(p)
                 exp_actual_ui, exp_sig = _cb.exp_para_barra(p.nivel, p.exp)
