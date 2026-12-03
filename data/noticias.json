@@ -1,5 +1,10 @@
 [
   {
+    "fecha": "2026-12-03",
+    "titulo": "Mage casting and Charm",
+    "texto": "Mage spells (Life, Wraith, Chaos and Earth) now cast at their normal speed only if you have both the Curse and Vestment skills; without them, casting takes twice as long. Shining Charm now plays the mage casting animation. The notice banner now covers the whole screen at 1920 X 1080."
+  },
+  {
     "fecha": "2026-12-02",
     "titulo": "Level up HP and MP",
     "texto": "Each new level now gives +10 max HP and +5 max MP."
