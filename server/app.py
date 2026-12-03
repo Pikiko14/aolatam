@@ -16351,7 +16351,14 @@ class Servidor:
                                            buffs=getattr(ses.personaje, 'buffs', {}),
                                            habilidades=getattr(ses.personaje, 'habilidades', None), es_magia=False)
                             if int(mag.get('cast_time', 0) or 0) > 0 else 0)
-                _lanzando[_tipo_coste] = _ahora_atk + max(_cb.PAUSA_ENTRE_HABILIDADES, _ct_cola / 1000.0)
+                # Y lo que tarda el proyectil en llegar (03/12/2026, "a partir del tercero no hace la animacion"): el
+                # cierre del golpe sale al acabar el cast MAS el viaje (combate.viaje_proyectil); si el siguiente
+                # empezaba antes de ese cierre, los dos se solapaban y el cliente cortaba la animacion.
+                _m_cola = (getattr(ses, 'monstruos', None) or {}).get(objetivo)
+                _viaje_cola = (_cb.viaje_proyectil(tipo, (ses.personaje.tile_x, ses.personaje.tile_y),
+                                                   (_m_cola.tile_x, _m_cola.tile_y)) if _m_cola is not None else 0.0)
+                _lanzando[_tipo_coste] = _ahora_atk + max(_cb.PAUSA_ENTRE_HABILIDADES,
+                                                         _ct_cola / 1000.0 + _viaje_cola)
                 _usos[tipo] = _ahora_atk
                 if mag.get('es_ataque'):
                     ses._basicos_tras_skill = BASICOS_TRAS_HABILIDAD     # ver el 0x0016 accion 0x0C

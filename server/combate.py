@@ -3792,9 +3792,9 @@ def calcular_cast_time(base_cast_time: int, buffs: dict = None, habilidades: lis
         if inventario is not None:
             # 03/12/2026 ("si no tengo curse igual uso los poderes muy rapido"; "debe ser si tiene este poder de
             # vestment, no si usa una vestment"): el tiempo del magic.xml es el de un mago con las habilidades Curse
-            # (5) Y Vestment (34); si le falta cualquiera de las dos, el doble. La ropa puesta no cuenta.
-            if not (tiene_curse and 34 in _ids):
-                ct = int(round(ct * 2))
+            # (5) Y Vestment (34) va al 0,8 de ese tiempo; si le falta cualquiera de las dos, el doble. La ropa no cuenta.
+            # "0.8 del tiempo oficial" (03/12/2026) con las dos.
+            ct = int(round(ct * (0.8 if (tiene_curse and 34 in _ids) else 2)))
         elif tiene_curse:
             ct = max(100, int(round(ct * 0.5)))
     elif es_magia and inventario is not None:
