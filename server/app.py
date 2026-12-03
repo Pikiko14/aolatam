@@ -124,6 +124,27 @@ MARGEN_CADENCIA = 0.20
 BASICOS_TRAS_HABILIDAD = 0
 
 
+def _es_de_mago(tipo):
+    """Si `tipo` es un hechizo de las cuatro ramas de mago: su 0x0011 va con el byte de magia (1), que hace al
+    personaje levantar las manos y sacar el circulo al lanzar (03/12/2026, el Charm salia como golpe fisico)."""
+    import skills as _sk_em
+    return _sk_em.skill_de_magia(tipo) in (1, 2, 3, 4)
+
+
+def _cast_time_ses(ses, tipo, base, **k):
+    """El tiempo de lanzamiento de `tipo` para este jugador. Los hechizos de las cuatro ramas de mago (Life, Wraith,
+    Chaos, Earth) van con la regla de las habilidades Curse + Vestment (combate.calcular_cast_time, 03/12/2026: "deben ser todos los
+    poderes de cualquier clase de mago"); lo demas (buffs de guerrero, arco...) como siempre."""
+    import combate as _cb_ct
+    import skills as _sk_ct
+    p = getattr(ses, 'personaje', None)
+    if _sk_ct.skill_de_magia(tipo) in (1, 2, 3, 4):
+        return _cb_ct.calcular_cast_time(base, buffs=k.get('buffs', getattr(p, 'buffs', None)),
+                                         habilidades=getattr(p, 'habilidades', None), es_magia=True,
+                                         inventario=getattr(ses, 'inventario', None) or {})
+    return _cb_ct.calcular_cast_time(base, **k)
+
+
 def lleva_duales_ses(ses):
     """Si el personaje pelea con DOS armas de mano (el escudo no cuenta)."""
     import clases as _cl
@@ -9272,7 +9293,7 @@ def _revivir_con_hechizo(ses, addr, tipo, mag, objetivo):
     d = _cb_rh._magic_xml().get(int(tipo)) or {}
     pct = max(1, min(100, int(float(d.get('動態參數1') or 50))))
     ef = int(mag.get('efecto') or 0)
-    cast = int(mag.get('cast_time') or 0)
+    cast = _cast_time_ses(ses, tipo, int(mag.get('cast_time') or 0), es_magia=True) if int(mag.get('cast_time') or 0) > 0 else 0
     yo = p.entity_id
     pub_yo = _pr_rh.entidad_de(ses)
     pub_q = _pr_rh.entidad_de(otro)
@@ -16324,8 +16345,13 @@ class Servidor:
                         pass                    # sin bucle (pruebas): no se encola
                     log.debug(f"[{addr}] HABILIDAD {tipo} en cola: aun se esta lanzando la anterior de {_tipo_coste}")
                     return
-                _lanzando[_tipo_coste] = _ahora_atk + max(_cb.PAUSA_ENTRE_HABILIDADES,
-                                                         float(mag.get('cast_time', 0) or 0) / 1000.0)
+                # El tiempo de lanzamiento REAL (Curse + Vestment en los de mago): con el del xml la cola soltaba el
+                # siguiente a mitad del lanzamiento.
+                _ct_cola = (_cast_time_ses(ses, tipo, int(mag.get('cast_time', 0) or 0),
+                                           buffs=getattr(ses.personaje, 'buffs', {}),
+                                           habilidades=getattr(ses.personaje, 'habilidades', None), es_magia=False)
+                            if int(mag.get('cast_time', 0) or 0) > 0 else 0)
+                _lanzando[_tipo_coste] = _ahora_atk + max(_cb.PAUSA_ENTRE_HABILIDADES, _ct_cola / 1000.0)
                 _usos[tipo] = _ahora_atk
                 if mag.get('es_ataque'):
                     ses._basicos_tras_skill = BASICOS_TRAS_HABILIDAD     # ver el 0x0016 accion 0x0C
@@ -16335,7 +16361,7 @@ class Servidor:
                 # la flecha salia mientras se lanzaba ("el bow cuando lanza una spell o stance no puede lanzar
                 # flecha", 01/11/2026). El siguiente basico espera una cadencia entera desde ahi.
                 ses.ultimo_golpe = max(getattr(ses, 'ultimo_golpe', 0),
-                                       _ahora_atk + float(mag.get('cast_time', 0) or 0) / 1000.0)
+                                       _ahora_atk + _ct_cola / 1000.0)
             else:
                 _cad = _cb.cadencia_ataque(
                     getattr(ses.personaje, 'buffs', None) if ses.personaje else None,
@@ -16454,7 +16480,7 @@ class Servidor:
                 import inventario as _iv
                 is_magic_skill = bool(_sk_mod.skill_de_magia(tipo) in (1, 2, 3, 4))
                 ef = _cb.efecto_de_ataque(tipo)
-                cast_time = _cb.calcular_cast_time(
+                cast_time = _cast_time_ses(ses, tipo,
                     mag.get('cast_time', 100),
                     buffs=getattr(ses.personaje, 'buffs', {}),
                     habilidades=getattr(ses.personaje, 'habilidades', None),
@@ -16885,7 +16911,7 @@ class Servidor:
                     ef = mag.get('efecto') or _cb.efecto_de_ataque(tipo)
                     cd_ms = mag.get('cd_ms', 2000)
                     dur_ms = mag.get('dur_ms', 0)
-                    cast_time = _cb.calcular_cast_time(
+                    cast_time = _cast_time_ses(ses, tipo,
                         mag.get('cast_time', 100),
                         buffs=getattr(ses.personaje, 'buffs', {}),
                         habilidades=getattr(ses.personaje, 'habilidades', None),
@@ -17436,7 +17462,7 @@ class Servidor:
                 # Sacrificar el monstruo objetivo
                 m.recibir(m.hp)
                 ef = mag.get('efecto', 714)
-                cast_time = _cb.calcular_cast_time(mag.get('cast_time', 1000), es_magia=True)
+                cast_time = _cast_time_ses(ses, tipo, mag.get('cast_time', 1000), es_magia=True)
 
                 es_mag_m = getattr(m, 'matk', 0) > getattr(m, 'atk', 0)
                 sub_id = mag.get('sub_buff_spell', 16801) if es_mag_m else mag.get('sub_buff_phys', 16796)
@@ -17525,11 +17551,20 @@ class Servidor:
                 _prob_enc = _cb.prob_encanto(_sk_enc.nivel_de_magia(tipo), getattr(ses.personaje, 'nivel', 1),
                                              getattr(m, 'nivel', 0))
                 if random.randrange(100) >= _prob_enc:
+                    # FALLIDO TAMBIEN SE LANZA ENTERO (03/12/2026, "no hace el efecto de casteo de magos"): iba con
+                    # cast_time=0 y el cierre al momento, asi que el personaje no hacia la animacion de lanzar. Ahora
+                    # el mismo tiempo de lanzamiento que el exitoso y el aviso al terminar.
                     _ef_f = mag.get('efecto', 64)
+                    _ct_f = _cast_time_ses(ses, tipo, mag.get('cast_time', 1000),
+                                                   buffs=getattr(ses.personaje, 'buffs', {}),
+                                                   habilidades=getattr(ses.personaje, 'habilidades', None),
+                                                   es_magia=True)
                     ses.enviar(_cb.confirmar_cast(objetivo, m.tile_x, m.tile_y),
-                               _cb.numero_de_dano(yo, objetivo, dano=0, ataque=tipo, efecto=_ef_f, cast_time=0),
-                               _cb.cierre_de_dano(yo, objetivo, ataque=tipo, efecto=_ef_f),
-                               __import__('clases').aviso('The charm failed.', tipo=0))
+                               _cb.numero_de_dano(yo, objetivo, dano=0, ataque=tipo, efecto=_ef_f, cast_time=_ct_f, es_magia=_es_de_mago(tipo)))
+                    asyncio.get_event_loop().call_later(
+                        max(0.14, _ct_f / 1000.0),
+                        lambda: ses.enviar_inmediato(_cb.cierre_de_dano(yo, objetivo, ataque=tipo, efecto=_ef_f, es_magia=_es_de_mago(tipo)),
+                                                     __import__('clases').aviso('The charm failed.', tipo=0)))
                     if getattr(m, 'vivo', False) and not getattr(m, 'encantado', False):
                         m.en_combate_con = yo
                     ses.enviar(*_otorgar_skill_exp(ses, ses.personaje, yo, magic_id=tipo))
@@ -17567,7 +17602,7 @@ class Servidor:
                     ses.pet_objetivo = None
 
                 ef = mag.get('efecto', 64)
-                cast_time = _cb.calcular_cast_time(
+                cast_time = _cast_time_ses(ses, tipo,
                     mag.get('cast_time', 1000),
                     buffs=getattr(ses.personaje, 'buffs', {}),
                     habilidades=getattr(ses.personaje, 'habilidades', None),
@@ -17576,11 +17611,11 @@ class Servidor:
 
                 ses.enviar(
                     _cb.confirmar_cast(objetivo, m.tile_x, m.tile_y),
-                    _cb.numero_de_dano(yo, objetivo, dano=0, ataque=tipo, efecto=ef, cast_time=cast_time),
+                    _cb.numero_de_dano(yo, objetivo, dano=0, ataque=tipo, efecto=ef, cast_time=cast_time, es_magia=_es_de_mago(tipo)),
                 )
                 def _fin_encanto():
                     ses.enviar_inmediato(
-                        _cb.cierre_de_dano(yo, objetivo, ataque=tipo, efecto=ef),
+                        _cb.cierre_de_dano(yo, objetivo, ataque=tipo, efecto=ef, es_magia=_es_de_mago(tipo)),
                         # El 0x0006 es lo que hace que el CLIENTE lo trate
                         # como aliado y deje de apuntarle. Sin el, seguia
                         # pidiendo el golpe dos veces por segundo y el
@@ -17651,7 +17686,7 @@ class Servidor:
                 m.charmed_objetivo = None
 
                 ef = mag.get('efecto', 10)
-                cast_time = _cb.calcular_cast_time(
+                cast_time = _cast_time_ses(ses, tipo,
                     mag.get('cast_time', 2000),
                     buffs=getattr(ses.personaje, 'buffs', {}),
                     habilidades=getattr(ses.personaje, 'habilidades', None),
@@ -17660,11 +17695,11 @@ class Servidor:
 
                 ses.enviar(
                     _cb.confirmar_cast(objetivo, m.tile_x, m.tile_y),
-                    _cb.numero_de_dano(yo, objetivo, dano=0, ataque=tipo, efecto=ef, cast_time=cast_time),
+                    _cb.numero_de_dano(yo, objetivo, dano=0, ataque=tipo, efecto=ef, cast_time=cast_time, es_magia=_es_de_mago(tipo)),
                 )
                 def _fin_panico():
                     ses.enviar_inmediato(
-                        _cb.cierre_de_dano(yo, objetivo, ataque=tipo, efecto=ef),
+                        _cb.cierre_de_dano(yo, objetivo, ataque=tipo, efecto=ef, es_magia=_es_de_mago(tipo)),
                         struct.pack('<HIBBII', 0x001D, m.entity_id, 1, 4, tipo, dur_ms),
                         _cb.efecto_aura_objetivo(yo, objetivo, m.tile_x, m.tile_y, tipo),
                     )
@@ -17757,7 +17792,7 @@ class Servidor:
 
                 ef = mag.get('efecto', 73)
                 import clases as _c
-                cast_time = _cb.calcular_cast_time(
+                cast_time = _cast_time_ses(ses, tipo,
                     mag.get('cast_time', 800),
                     buffs=getattr(ses.personaje, 'buffs', {}),
                     habilidades=getattr(ses.personaje, 'habilidades', None),
@@ -17766,11 +17801,11 @@ class Servidor:
 
                 ses.enviar(
                     _cb.confirmar_cast(objetivo, m.tile_x, m.tile_y),
-                    _cb.numero_de_dano(yo, objetivo, dano=0, ataque=tipo, efecto=ef, cast_time=cast_time),
+                    _cb.numero_de_dano(yo, objetivo, dano=0, ataque=tipo, efecto=ef, cast_time=cast_time, es_magia=_es_de_mago(tipo)),
                 )
                 def _fin_curse():
                     ses.enviar_inmediato(
-                        _cb.cierre_de_dano(yo, objetivo, ataque=tipo, efecto=ef),
+                        _cb.cierre_de_dano(yo, objetivo, ataque=tipo, efecto=ef, es_magia=_es_de_mago(tipo)),
                         struct.pack('<HIBBII', 0x001D, m.entity_id, 1, 4, tipo, dur_ms),
                         _cb.efecto_aura_objetivo(yo, objetivo, m.tile_x, m.tile_y, tipo),
                     )
@@ -18184,7 +18219,7 @@ class Servidor:
                                                           escudo=__import__('clases').lleva_escudo(
                                                               getattr(ses, 'inventario', None))))
             _cierre_skill = None
-            cast_time = _cb.calcular_cast_time(
+            cast_time = _cast_time_ses(ses, tipo,
                 max(100, mag.get('cast_time', 100)),
                 buffs=buffs_activos,
                 habilidades=getattr(ses.personaje, 'habilidades', None),

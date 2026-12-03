@@ -3764,7 +3764,8 @@ def numero_flotante(entity_id: int, cantidad: int, tipo: int = TIPO_DANO) -> byt
                        max(0, min(0xFFFFFFFF, int(cantidad))), 0)
 
 
-def calcular_cast_time(base_cast_time: int, buffs: dict = None, habilidades: list = None, es_magia: bool = True) -> int:
+def calcular_cast_time(base_cast_time: int, buffs: dict = None, habilidades: list = None, es_magia: bool = True,
+                       inventario=None) -> int:
     """Calcula el tiempo de casteo efectivo (en ms) aplicando:
     1. Reducciones planas de buffs activos (First Path, Third Spirit, Limit Breaker, Shadow Meld, Killer Intent, etc.).
     2. Reduccion del 50% de la habilidad pasiva Curse Spell (ID 5).
@@ -3786,14 +3787,18 @@ def calcular_cast_time(base_cast_time: int, buffs: dict = None, habilidades: lis
             ct = max(100, ct - max_redux)
 
     if es_magia and habilidades:
-        tiene_curse = False
-        for h in habilidades:
-            sid = h[0] if isinstance(h, (list, tuple)) else h
-            if sid == 5:
-                tiene_curse = True
-                break
-        if tiene_curse:
+        _ids = {h[0] if isinstance(h, (list, tuple)) else h for h in habilidades}
+        tiene_curse = 5 in _ids
+        if inventario is not None:
+            # 03/12/2026 ("si no tengo curse igual uso los poderes muy rapido"; "debe ser si tiene este poder de
+            # vestment, no si usa una vestment"): el tiempo del magic.xml es el de un mago con las habilidades Curse
+            # (5) Y Vestment (34); si le falta cualquiera de las dos, el doble. La ropa puesta no cuenta.
+            if not (tiene_curse and 34 in _ids):
+                ct = int(round(ct * 2))
+        elif tiene_curse:
             ct = max(100, int(round(ct * 0.5)))
+    elif es_magia and inventario is not None:
+        ct = int(round(ct * 2))                 # sin habilidades no hay Curse
 
     return max(100, ct)
 
