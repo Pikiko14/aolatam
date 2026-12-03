@@ -1,6 +1,11 @@
 [
   {
     "fecha": "2026-12-02",
+    "titulo": "Level up HP and MP",
+    "texto": "Each new level now gives +10 max HP and +5 max MP."
+  },
+  {
+    "fecha": "2026-12-02",
     "titulo": "Angel Baby auto-rest and new launcher",
     "texto": "Angel Baby can now sit to recover: tick Below %HP or Below %MP auto-rest and set the %, and your character sits until it is full again. Fixed a crash in small maps like Graduation Palace at 1920 X 1080. New launcher with Discord and website buttons."
   },
