@@ -124,6 +124,32 @@ MARGEN_CADENCIA = 0.20
 BASICOS_TRAS_HABILIDAD = 0
 
 
+def _programar_fin_buff(ses, bid):
+    """Al llegar su hora de fin, quita el buff `bid` y apaga su icono (03/12/2026, las cartas "deberian desaparecer
+    cuando se termine"). Solo lo programaba quien lo ponia: tras volver a entrar o un reinicio del servidor el buff
+    restaurado no tenia quien lo quitara y el icono se quedaba. Si para entonces se renovo, no hace nada."""
+    p = getattr(ses, 'personaje', None)
+    b = (getattr(p, 'buffs', None) or {}).get(bid)
+    if not isinstance(b, dict):
+        return
+    fin = float(b.get('fin', 0) or 0)
+
+    def _quitar():
+        p2 = getattr(ses, 'personaje', None)
+        b2 = (getattr(p2, 'buffs', None) or {}).get(bid)
+        if p2 is None or not isinstance(b2, dict) or float(b2.get('fin', 0) or 0) > fin + 0.5:
+            return
+        p2.buffs.pop(bid, None)
+        try:
+            ses.enviar_inmediato(struct.pack('<HIBBII', 0x001D, p2.entity_id, 1, 4, int(bid), 0), _stats_ses(ses))
+        except Exception:
+            log.debug('fin de buff %s', bid, exc_info=True)
+    try:
+        asyncio.get_event_loop().call_later(min(max(0.0, fin - time.time()), 86400.0 * 60), _quitar)
+    except RuntimeError:
+        pass
+
+
 def _es_de_mago(tipo):
     """Si `tipo` es un hechizo de las cuatro ramas de mago: su 0x0011 va con el byte de magia (1), que hace al
     personaje levantar las manos y sacar el circulo al lanzar (03/12/2026, el Charm salia como golpe fisico)."""
@@ -14115,7 +14141,9 @@ class Servidor:
                     if isinstance(_b_data, dict):
                         _rem_s = _b_data.get('fin', 0) - _now_b
                         if _rem_s > 0:
-                            ses.enviar(struct.pack('<HIBBII', 0x001D, p.entity_id, 1, 4, int(_b_id), min(int(_rem_s * 1000), 0x7FFFFFFF)))
+                            ses.enviar(struct.pack('<HIBBII', 0x001D, p.entity_id, 1, 4, int(_b_id),
+                                                   _cb.tiempo_buff_cliente(int(_b_id), int(_rem_s * 1000))))
+                            _programar_fin_buff(ses, int(_b_id))
                             if _b_data.get('es_transform') and (_b_data.get('trans_sprite') or _b_data.get('mag', {}).get('trans_sprite')):
                                 _ts = _b_data.get('trans_sprite') or _b_data.get('mag', {}).get('trans_sprite')
                                 ses.enviar(_cb.atributo(p.entity_id, _ts, _cb.KIND_TRANSFORM))
@@ -15838,7 +15866,8 @@ class Servidor:
                             rem_s = b_data.get('fin', 0) - now_t
                             if rem_s > 0:
                                 rem_ms = int(rem_s * 1000)
-                                salida.append(struct.pack('<HIBBII', 0x001D, yo, 1, 4, int(b_id), rem_ms))
+                                salida.append(struct.pack('<HIBBII', 0x001D, yo, 1, 4, int(b_id),
+                                                          __import__('combate').tiempo_buff_cliente(int(b_id), rem_ms)))
                                 _ts = b_data.get('trans_sprite') or b_data.get('mag', {}).get('trans_sprite')
                                 if b_data.get('es_transform') and _ts:
                                     salida.append(_cb.atributo(yo, _ts, _cb.KIND_TRANSFORM))
@@ -18657,7 +18686,8 @@ class Servidor:
                         rem_s = b_data.get('fin', 0) - now_t
                         if rem_s > 0:
                             rem_ms = int(rem_s * 1000)
-                            pkgs_rest = [struct.pack('<HIBBII', 0x001D, p.entity_id, 1, 4, int(b_id), rem_ms)]
+                            pkgs_rest = [struct.pack('<HIBBII', 0x001D, p.entity_id, 1, 4, int(b_id),
+                                                     __import__('combate').tiempo_buff_cliente(int(b_id), rem_ms))]
                             if b_data.get('es_transform') and b_data.get('mag', {}).get('trans_sprite'):
                                 pkgs_rest.append(_cb2.atributo(p.entity_id, b_data['mag']['trans_sprite'], _cb2.KIND_TRANSFORM))
                             ses.enviar(*pkgs_rest)
@@ -22224,9 +22254,10 @@ class Servidor:
                                                 1, 3, b, 0)))
                         except RuntimeError:
                             pass
-                    _dur_icono = min(_dur, 0x7FFFFFFF)   # el icono: int32 en ms (las cartas de 30 dias pasan de 2^31)
+                    # el icono: int32 en ms (las cartas de 30 dias pasan de 2^31), o la HORA DE FIN en las cartas y
+                    # los de 到期時間型, para que el cliente cuente atras (combate.tiempo_buff_cliente)
                     _sal.append(struct.pack('<HIBBII', 0x001D, _yo, 1, 4,
-                                            _mid_buff, _dur_icono))
+                                            _mid_buff, _cb.tiempo_buff_cliente(_mid_buff, _dur)))
                     # La forma, YA (antes solo salia al cambiar de mapa, desde la restauracion de buffs del login).
                     if _entrada.get('es_transform'):
                         _sal.append(_cb.atributo(_yo, _entrada['trans_sprite'], _cb.KIND_TRANSFORM))

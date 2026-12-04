@@ -333,6 +333,25 @@ def _parchear_cast_rapido_xml_bytes(xml_bytes: bytes) -> bytes:
     return txt.encode('utf-8') if cambio[0] else xml_bytes
 
 
+def _parchear_cartas_hora_xml_bytes(xml_bytes: bytes) -> bytes:
+    """到期時間型="是" en las cartas (combate.es_fila_de_carta): asi el cliente cuenta atras su tiempo (03/12/2026)."""
+    import combate
+    txt = xml_bytes.decode('utf-8', errors='ignore')
+    cambio = [False]
+
+    def _fila(m):
+        tag = m.group(0)
+        if '到期時間型=' in tag:
+            return tag
+        fila = dict(re.findall(r'(\S+?)="([^"]*)"', tag))
+        if not combate.es_fila_de_carta(fila):
+            return tag
+        cambio[0] = True
+        return tag[:-2].rstrip() + ' 到期時間型="是" />'
+    txt = re.sub(r'<法術\s[^>]*?/>', _fila, txt)
+    return txt.encode('utf-8') if cambio[0] else xml_bytes
+
+
 def _parchear_msg_propios_xml_bytes(xml_bytes: bytes, textos=None) -> bytes:
     """Los textos propios de msg.xml (trade_routes.TEXTOS: el Guild Clerk). Anade los que falten y corrige los que
     cambiaron."""
@@ -1360,6 +1379,7 @@ def aplicar_modo_estacion(modo: str = None) -> str:
         if raw_mag:
             raw_mag = _parchear_magias_propias_xml_bytes(raw_mag)
             raw_mag = _parchear_cast_rapido_xml_bytes(raw_mag)
+            raw_mag = _parchear_cartas_hora_xml_bytes(raw_mag)
             raw_mag = _parchear_descripciones_xml_bytes(raw_mag, '法術', '說明', 'DESCRIPCIONES_MAGIAS')
             if pak_mag == pak26:
                 reemplazos[ruta_pak] = raw_mag

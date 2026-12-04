@@ -2697,6 +2697,11 @@ def separacion_aoe(combo) -> float:
     return max(0.06, min(sep, DURACION_RAFAGA_AOE / max(1, golpes - 1)))
 
 
+# Injury Cure de Sword, HP por tic (04/12/2026, "hp por tic 22 - 40 - 60 - 80"): el xml trae 15, 22, 33, 46 y 133, con
+# un salto enorme en el V. El I (603) se queda en 15; II..V van aqui.
+HP_POR_TIC_PROPIO = {614: 22, 625: 40, 636: 60, 647: 80}
+
+
 def cura_por_tics(magic_id: int, _profundidad: int = 0):
     """Tics de HP/MP de una habilidad con duracion e intervalo.
 
@@ -2711,7 +2716,7 @@ def cura_por_tics(magic_id: int, _profundidad: int = 0):
     def _n(v, x=0):
         try: return int(float(v)) if v not in (None, '') else x
         except (TypeError, ValueError): return x
-    hp = _n(d.get('HP'))
+    hp = HP_POR_TIC_PROPIO.get(int(magic_id), _n(d.get('HP')))
     mp = _n(d.get('MP'))
     intervalo = _n(d.get('作用間隔'))
     dur = _n(d.get('持續時間'))
@@ -3012,9 +3017,36 @@ def tiempo_buff_cliente(magic_id: int, dur_ms: int) -> int:
     Notice, las cartas de exp...) los lee el cliente como HORA DE FIN absoluta en segundos, igual que el vencimiento
     de los objetos (inventario.marcar_caducidad_mercenario). Con la duracion no pintaba el tiempo ("RN si funciona
     pero no sale el tiempo", 31/10/2026)."""
-    if str((_magic_xml().get(int(magic_id or 0)) or {}).get('到期時間型') or '') == '是':
+    if es_hora_de_fin(magic_id):
         return int(time.time() + max(0, int(dur_ms)) / 1000.0)
-    return max(0, int(dur_ms))
+    return min(max(0, int(dur_ms)), 0x7FFFFFFF)
+
+
+# Las columnas de las CARTAS (EXP, skill EXP, Facture, Collection, Lucky). 03/12/2026 ("las exp card, skill card, facture
+# card y collection card no consumen el tiempo", "deberia bajar el tiempo y desaparecer cuando se termine"): las de 30
+# min no son 到期時間型 y el cliente pintaba su duracion fija sin cuenta atras. Se tratan como las de hora de vencimiento
+# (el Recovery Notice si baja): en el magic.xml del cliente (cliente_local._parchear_cartas_hora_xml_bytes) y aqui.
+COLUMNAS_CARTA = ('經驗加倍', '技能經驗加倍', '製作速度', '採集速度', '掉寶加倍')
+_OTRAS_COLUMNAS = ('HP', 'MP', '移動速度', '負重', '攻擊', '防禦', '魔攻', '魔防')
+
+
+def es_fila_de_carta(fila: dict) -> bool:
+    """Una carta: sobre uno mismo, media hora o mas, un solo efecto de carta y ninguna otra estadistica."""
+    if not fila or str(fila.get('對象') or '') != '自己':
+        return False
+    try:
+        if int(fila.get('持續時間') or 0) < 1800:
+            return False
+    except (TypeError, ValueError):
+        return False
+    efectos = [c for c in COLUMNAS_CARTA if str(fila.get(c) or '0') not in ('', '0')]
+    return len(efectos) == 1 and not any(str(fila.get(c) or '0') not in ('', '0') for c in _OTRAS_COLUMNAS)
+
+
+def es_hora_de_fin(magic_id) -> bool:
+    """Si el 0x001D codigo 4 de ese buff lleva la HORA DE FIN (到期時間型 o carta) en vez de la duracion."""
+    fila = _magic_xml().get(int(magic_id or 0)) or {}
+    return str(fila.get('到期時間型') or '') == '是' or es_fila_de_carta(fila)
 
 
 def stance_de(magic_id: int) -> int:
