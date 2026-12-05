@@ -1,6 +1,11 @@
 [
   {
     "fecha": "2026-12-05",
+    "titulo": "Weapon AOE skills now use Mana",
+    "texto": "Sword Trap, Shaking Beat, Dancing Stab and Bomb Snipe no longer use SP. They now cost Mana: 190, 238, 285, 333 and 380 MP at ranks I to V, with a 2 second cooldown."
+  },
+  {
+    "fecha": "2026-12-05",
     "titulo": "SP changes",
     "texto": "Skills that use SP now cost 1 SP lantern if they need skill level 60 or lower. Every hit, basic attacks included, now gives twice as much SP."
   },
