@@ -57,6 +57,10 @@ AOE_ARMA = frozenset((607, 616, 627, 638, 649,      # Sword Trap
 AOE_ARMA_MP_BASE = 190
 AOE_ARMA_NIVEL_BASE = 32
 AOE_ARMA_CD_MS = 2000
+# En el magic.xml del CLIENTE van con 1 s (05/12/2026, "uso el sword trap y los demas se bloquean 2 seg tambien, no
+# deberia"): el cliente deja en espera TODOS los poderes de mana durante el 後置時間 del que se usa, asi que con 2000
+# el Sword Trap arrastraba a los demas 2 s. Los 2 s del propio poder los pone el servidor (cd_ms y el 0x001D de su grupo).
+AOE_ARMA_CD_CLIENTE_MS = 1000
 
 
 def ajustes_de_fila(magic_id, fila) -> dict:

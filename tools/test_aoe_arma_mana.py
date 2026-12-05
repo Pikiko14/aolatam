@@ -60,6 +60,7 @@ def test_el_xml_del_cliente():
            '後置時間="1000" />\n</root>').encode('utf-8')
     out = cliente_local._parchear_aoe_arma_xml_bytes(xml).decode('utf-8')
     trap = out.splitlines()[1]
-    assert '消耗MP="190"' in trap and '消耗SP燈' not in trap and '後置時間="2000"' in trap
+    # en el cliente 1 s (bloquea a los demas poderes de mana ese tiempo); los 2 s los pone el servidor
+    assert '消耗MP="190"' in trap and '消耗SP燈' not in trap and '後置時間="1000"' in trap
     assert out.splitlines()[2] == xml.decode('utf-8').splitlines()[2]            # los demas, intactos
     assert cliente_local._parchear_aoe_arma_xml_bytes(out.encode('utf-8')).decode('utf-8') == out   # y no cambia otra vez
