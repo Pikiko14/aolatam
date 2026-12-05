@@ -13823,6 +13823,11 @@ class Servidor:
                 ses.enviar_crudo(login_server.respuesta_error(codigo_error))
                 return
             self.freno_login.acierto(_ip_login, usuario)
+            # EL NOMBRE COMO ESTA REGISTRADO (05/12/2026, cobayita1: "intenta ingresar pero se le queda negro"). La
+            # base no distingue mayusculas (COLLATE NOCASE) pero cuentas.cargar()['cuentas'] si: registrada como
+            # "Cobayita1" y entrando como "cobayita1" validaba, creaba el personaje y al entrar al mundo "la ranura 0
+            # esta vacia". Desde aqui se usa siempre el nombre de la base.
+            usuario = cuentas.nombre_registrado(usuario)
             if not self.accesos.login(ses, usuario):
                 log.warning('[%s] LOGIN RECHAZADO: cuenta ya conectada', addr)
                 ses.enviar_crudo(login_server.respuesta_error(login_server.ERROR_CUENTA_CONECTADA))

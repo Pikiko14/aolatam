@@ -711,6 +711,17 @@ def personaje_por_nombre(nombre: str):
     return usuario, char_id, json.loads(datos_json)
 
 
+def nombre_registrado(usuario: str) -> str:
+    """El usuario tal como esta en la base (que no distingue mayusculas), o el mismo si no esta."""
+    with _LOCK:
+        con = _get_conn()
+        try:
+            row = con.execute("SELECT usuario FROM cuentas WHERE usuario = ?", (usuario,)).fetchone()
+            return row[0] if row and row[0] else usuario
+        finally:
+            con.close()
+
+
 def validar(usuario: str, cuerpo_auth: bytes = b'') -> tuple:
     """Valida la contrasena. Una cuenta sin contrasena guardada (nueva, o
     creada antes de esta validacion) se queda con la de este ingreso."""
