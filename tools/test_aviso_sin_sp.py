@@ -31,7 +31,7 @@ def _lanzar(sp, mp=50000, magic=CROSS_CHOP):
 
 
 def test_cross_chop_cuesta_sp():
-    assert cb.datos_magia(CROSS_CHOP)['cost_sp'] == 2000
+    assert cb.datos_magia(CROSS_CHOP)['cost_sp'] == 1000     # 2 lamparas en el xml; 1 hasta habilidad 60 (combate.sp_de_fila)
 
 
 def test_sin_sp_avisa_y_no_pega():

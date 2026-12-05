@@ -37,7 +37,23 @@ KIND_SP = 4                 # Puntos de SP acumulados del jugador (0..max_sp*100
 # El SP siempre sube en multiplos de 25: en las capturas no hay ni una
 # subida que no lo sea. Una lampara son 1000 puntos, segun el SP Power
 # Scroll ("Increase 2000 SP ... recover 2 SP lamps").
-SP_POR_GOLPE = 25
+# 05/12/2026 ("que al atacar genere mas sp, ahorita genera poco"): era 25 (50 por golpe, 20 golpes por lampara).
+SP_POR_GOLPE = 50
+# "todos los poderes que gasten sp hasta lvl 60 gasten 1 sp" (05/12/2026): los de jugador (con 技能限制1) que piden
+# habilidad de nivel 1 a 60 y gastaban 2, 3 o 4 lamparas gastan 1. El cliente lo ve en su magic.xml
+# (cliente_local._parchear_sp_barato_xml_bytes).
+SP_BARATO_HASTA_NIVEL = 60
+
+
+def sp_de_fila(fila, sp: int) -> int:
+    """El coste de SP (en puntos, 1000 = una lampara) de esa fila de magic.xml con la regla de arriba."""
+    try:
+        nivel = int(float(fila.get('技能等限') or 0))
+    except (TypeError, ValueError, AttributeError):
+        return sp
+    if sp > 1000 and fila.get('技能限制1') and 1 <= nivel <= SP_BARATO_HASTA_NIVEL:
+        return 1000
+    return sp
 SP_POR_LAMPARA = 1000
 KIND_EXP = 4                # Alias retrocompatible
 # Creditos de rango. Medido el 28/09/2026 en la captura de Edo City: al usar
@@ -1812,7 +1828,7 @@ def datos_magia(magic_id: int) -> dict:
                 except (ValueError, TypeError): return default
 
             res['mp'] = _num(d.get('消耗MP'), 0)
-            res['cost_sp'] = _num(d.get('消耗SP燈') or d.get('cost_sp'), 0)
+            res['cost_sp'] = sp_de_fila(d, _num(d.get('消耗SP燈') or d.get('cost_sp'), 0))
             res['sp'] = res['cost_sp']
             res['sp_gana'] = _num(d.get('SP'), 0)
             # EL SP PUEDE VENIR DEL HECHIZO ENCADENADO. Bloodlust V (5680) no

@@ -333,6 +333,27 @@ def _parchear_cast_rapido_xml_bytes(xml_bytes: bytes) -> bytes:
     return txt.encode('utf-8') if cambio[0] else xml_bytes
 
 
+def _parchear_sp_barato_xml_bytes(xml_bytes: bytes) -> bytes:
+    """消耗SP燈 de los poderes de combate.sp_de_fila (1 lampara hasta habilidad de nivel 60), para el texto del cliente."""
+    import combate
+    txt = xml_bytes.decode('utf-8', errors='ignore')
+    cambio = [False]
+
+    def _fila(m):
+        tag = m.group(0)
+        sp_m = re.search(r'消耗SP燈="(\d+)"', tag)
+        if not sp_m:
+            return tag
+        fila = dict(re.findall(r'(\S+?)="([^"]*)"', tag))
+        nuevo_sp = combate.sp_de_fila(fila, int(sp_m.group(1)))
+        if nuevo_sp == int(sp_m.group(1)):
+            return tag
+        cambio[0] = True
+        return tag.replace(sp_m.group(0), '消耗SP燈="%d"' % nuevo_sp)
+    txt = re.sub(r'<法術\s[^>]*?/>', _fila, txt)
+    return txt.encode('utf-8') if cambio[0] else xml_bytes
+
+
 def _parchear_cartas_hora_xml_bytes(xml_bytes: bytes) -> bytes:
     """到期時間型="是" en las cartas (combate.es_fila_de_carta): asi el cliente cuenta atras su tiempo (03/12/2026)."""
     import combate
@@ -1380,6 +1401,7 @@ def aplicar_modo_estacion(modo: str = None) -> str:
             raw_mag = _parchear_magias_propias_xml_bytes(raw_mag)
             raw_mag = _parchear_cast_rapido_xml_bytes(raw_mag)
             raw_mag = _parchear_cartas_hora_xml_bytes(raw_mag)
+            raw_mag = _parchear_sp_barato_xml_bytes(raw_mag)
             raw_mag = _parchear_descripciones_xml_bytes(raw_mag, '法術', '說明', 'DESCRIPCIONES_MAGIAS')
             if pak_mag == pak26:
                 reemplazos[ruta_pak] = raw_mag
