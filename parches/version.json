@@ -1,10 +1,10 @@
 {
- "version": "0.0.0.262",
- "numero": 262,
- "huella": "cf022a3878dbda341bc6cd702449d0b34bb945585f607cb9e6cf1c3bd14d6a6c",
+ "version": "0.0.0.263",
+ "numero": 263,
+ "huella": "39f271623b220792db9948994658bba7740bea71d215ffd59a63626dfdf27753",
  "pak": "update27.pak",
- "bytes": 33837034,
- "sha256": "fc6c51034a6d232e68a61e66a47c445b641fda04974375427459a53dfe51c98c",
+ "bytes": 33837036,
+ "sha256": "8335fc1b15783b1d212b306eb7b87bcb478b9df6d8f7dc2e7285f020c612263e",
  "archivos": [
   "AGREEMENT.TXT",
   "MAP\\MAP002.MPC",
@@ -2622,5 +2622,5 @@
   "SOUND\\MAGIC204.WAV",
   "SOUND\\MAGIC301.WAV"
  ],
- "generado": "2026-12-05 08:15:24"
+ "generado": "2026-12-05 09:03:43"
 }
