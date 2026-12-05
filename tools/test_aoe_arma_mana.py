@@ -64,3 +64,27 @@ def test_el_xml_del_cliente():
     assert '消耗MP="190"' in trap and '消耗SP燈' not in trap and '後置時間="1000"' in trap
     assert out.splitlines()[2] == xml.decode('utf-8').splitlines()[2]            # los demas, intactos
     assert cliente_local._parchear_aoe_arma_xml_bytes(out.encode('utf-8')).decode('utf-8') == out   # y no cambia otra vez
+
+
+def _enfriamientos(packets):
+    return [struct.unpack_from('<HIBBII', pk, 0)[4:] for pk in packets
+            if isinstance(pk, (bytes, bytearray)) and pk[:2] == b'\x1d\x00' and pk[7] == 3]
+
+
+def test_al_cliente_1_s_y_el_servidor_cuenta_2():
+    """El cliente para toda la barra el tiempo del 0x001D: se le manda 1 s; los 2 s del poder los cuenta el servidor."""
+    import time
+    s, packets = _lanzar(sp=0, mp=5000)
+    assert {ms for _, ms in _enfriamientos(packets)} == {1000}
+    srv = app.Servidor.__new__(app.Servidor)
+    cuerpo = struct.pack('<HI', SWORD_TRAP, s.personaje.entity_id)
+    # a los 1,5 s el cliente lo da por listo: ni sale ni se le manda otro enfriamiento (pararia la barra otra vez)
+    s.ultimo_uso[SWORD_TRAP] = time.time() - 1.5
+    s._lanzando_hasta = {}
+    del packets[:]
+    srv.manejar(s, 0x0006, None, None, 'test', cuerpo)
+    assert s.personaje.mp == 5000 - 190 and not _enfriamientos(packets)
+    # pasados los 2 s, sale
+    s.ultimo_uso[SWORD_TRAP] = time.time() - 2.05
+    srv.manejar(s, 0x0006, None, None, 'test', cuerpo)
+    assert s.personaje.mp == 5000 - 380

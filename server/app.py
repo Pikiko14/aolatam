@@ -16340,7 +16340,32 @@ class Servidor:
                 if _espera < _cd:
                     log.debug(f"[{addr}] HABILIDAD {tipo} RECHAZADA: pidio a "
                               f"los {_espera:.3f}s y su cooldown es {_cd:.3f}s")
-                    _avisar_enfriamiento(ses, yo, tipo, _cd - _espera, _ahora_atk)
+                    _cd_cli = float(mag.get('cd_cliente_ms') or 0) / 1000.0
+                    if _cd_cli and _espera >= _cd_cli - 0.15:
+                        # EL TRAMO QUE EL CLIENTE NO VE (05/12/2026, AOE de arma): al cliente se le dice 1 s para
+                        # que los demas poderes no esperen 2, asi que entre 1 y 2 s lo da por listo. No se le manda
+                        # otro enfriamiento (volveria a parar toda la barra): sale solo cuando cumple el suyo.
+                        _cola_cd = getattr(ses, '_cola_cd_oculto', None)
+                        if not isinstance(_cola_cd, dict):
+                            _cola_cd = ses._cola_cd_oculto = {}
+                        _prev_cd = _cola_cd.get(tipo)
+                        if _prev_cd is not None:
+                            try:
+                                _prev_cd.cancel()
+                            except Exception:
+                                pass
+                        _cuerpo_cd = bytes(cuerpo)
+
+                        def _relanzar_cd(_c=_cuerpo_cd, _t=tipo):
+                            _cola_cd.pop(_t, None)
+                            if getattr(ses, 'personaje', None) and not getattr(ses, 'muerto', False):
+                                self.manejar(ses, 0x0006, None, None, addr, _c)
+                        try:
+                            _cola_cd[tipo] = asyncio.get_event_loop().call_later(_cd - _espera + 0.02, _relanzar_cd)
+                        except RuntimeError:
+                            pass                    # sin bucle (pruebas): no se encola
+                        return
+                    _avisar_enfriamiento(ses, yo, tipo, (_cd_cli or _cd) - _espera, _ahora_atk)
                     return
                 # UNA HABILIDAD A LA VEZ. Cada una tiene su cooldown (後置時間), pero no habia nada entre una y
                 # otra: el Angel Baby lanzaba Fighting Shield y Ferocious Song con 3 ms de diferencia y salian
@@ -16502,7 +16527,9 @@ class Servidor:
                     _rejuvenecer(ses, mp_coste)           # Rejuvenation (扣MP轉HP)
                     ses.enviar(_cb.atributo(yo, ses.personaje.mp, _cb.KIND_MP))
 
-                cd_ms = mag.get('cd_ms', 1000)
+                # Lo que se le dice al CLIENTE (cd_cliente_ms, combate.AOE_ARMA_CD_CLIENTE_MS): el cliente deja en
+                # espera toda la barra el tiempo de este 0x001D, no solo el poder usado.
+                cd_ms = mag.get('cd_cliente_ms') or mag.get('cd_ms', 1000)
                 if cd_ms > 0 and ses.personaje:
                     _sk_ids_copia = _cb.grupo_de(tipo)
                     cd_pkgs = [struct.pack('<HIBBII', 0x001D, yo, 1, 3, sk_id, cd_ms)
@@ -17485,7 +17512,7 @@ class Servidor:
                     _rejuvenecer(ses, mp_coste)           # Rejuvenation (扣MP轉HP)
                     ses.enviar(_cb.atributo(yo, ses.personaje.mp, _cb.KIND_MP))
 
-                cd_ms = mag.get('cd_ms', 1000)
+                cd_ms = mag.get('cd_cliente_ms') or mag.get('cd_ms', 1000)
                 if cd_ms > 0 and ses.personaje:
                     _sk_ids_copia = _cb.grupo_de(tipo)
                     cd_pkgs = [struct.pack('<HIBBII', 0x001D, yo, 1, 3, sk_id, cd_ms)
@@ -17571,7 +17598,7 @@ class Servidor:
                     _rejuvenecer(ses, mp_coste)           # Rejuvenation (扣MP轉HP)
                     ses.enviar(_cb.atributo(yo, ses.personaje.mp, _cb.KIND_MP))
 
-                cd_ms = mag.get('cd_ms', 1000)
+                cd_ms = mag.get('cd_cliente_ms') or mag.get('cd_ms', 1000)
                 if cd_ms > 0 and ses.personaje:
                     _sk_ids_copia = _cb.grupo_de(tipo)
                     cd_pkgs = [struct.pack('<HIBBII', 0x001D, yo, 1, 3, sk_id, cd_ms)
@@ -17704,7 +17731,7 @@ class Servidor:
                     _rejuvenecer(ses, mp_coste)           # Rejuvenation (扣MP轉HP)
                     ses.enviar(_cb.atributo(yo, ses.personaje.mp, _cb.KIND_MP))
 
-                cd_ms = mag.get('cd_ms', 1000)
+                cd_ms = mag.get('cd_cliente_ms') or mag.get('cd_ms', 1000)
                 if cd_ms > 0 and ses.personaje:
                     _sk_ids_copia = _cb.grupo_de(tipo)
                     cd_pkgs = [struct.pack('<HIBBII', 0x001D, yo, 1, 3, sk_id, cd_ms)
@@ -17785,7 +17812,7 @@ class Servidor:
                     _rejuvenecer(ses, mp_coste)           # Rejuvenation (扣MP轉HP)
                     ses.enviar(_cb.atributo(yo, ses.personaje.mp, _cb.KIND_MP))
 
-                cd_ms = mag.get('cd_ms', 1000)
+                cd_ms = mag.get('cd_cliente_ms') or mag.get('cd_ms', 1000)
                 if cd_ms > 0 and ses.personaje:
                     _sk_ids_copia = _cb.grupo_de(tipo)
                     cd_pkgs = [struct.pack('<HIBBII', 0x001D, yo, 1, 3, sk_id, cd_ms)
@@ -17908,7 +17935,7 @@ class Servidor:
                 atk_efecto = _cb.efecto_de_ataque(tipo)
                 # Enviar cooldown de TODAS las habilidades (kind=3) igual que el servidor real
                 # El servidor real manda kind=3 con cd_ms para cada skill al usar una habilidad
-                cd_ms = mag.get('cd_ms', 1000)
+                cd_ms = mag.get('cd_cliente_ms') or mag.get('cd_ms', 1000)
                 if cd_ms > 0 and ses.personaje:
                     # El cooldown NO va por habilidad de clase (Sword, Enhance,
                     # Grapple...) sino por GRUPO de hechizo: al usar Slicing

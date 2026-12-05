@@ -57,9 +57,11 @@ AOE_ARMA = frozenset((607, 616, 627, 638, 649,      # Sword Trap
 AOE_ARMA_MP_BASE = 190
 AOE_ARMA_NIVEL_BASE = 32
 AOE_ARMA_CD_MS = 2000
-# En el magic.xml del CLIENTE van con 1 s (05/12/2026, "uso el sword trap y los demas se bloquean 2 seg tambien, no
-# deberia"): el cliente deja en espera TODOS los poderes de mana durante el 後置時間 del que se usa, asi que con 2000
-# el Sword Trap arrastraba a los demas 2 s. Los 2 s del propio poder los pone el servidor (cd_ms y el 0x001D de su grupo).
+# AL CLIENTE SE LE DICE 1 s (05/12/2026, "uso el sword trap y los demas se bloquean 2 seg tambien, no deberia"): deja
+# en espera TODA la barra el tiempo del 0x001D de enfriamiento que le manda el servidor al usar un poder, asi que con
+# 2000 el Sword Trap paraba a los demas 2 s. Cambiar solo el 後置時間 de su magic.xml no basto ("sigue igual"): manda
+# el paquete. Va en los dos sitios (datos_magia 'cd_cliente_ms' y el xml), y los 2 s del propio poder los cuenta el
+# servidor: si se pide entre 1 y 2 s, sale solo al cumplirlos (app, _cola_cd_oculto).
 AOE_ARMA_CD_CLIENTE_MS = 1000
 
 
@@ -1860,6 +1862,8 @@ def datos_magia(magic_id: int) -> dict:
 
             res['mp'] = _num(d.get('消耗MP'), 0)
             res['cost_sp'] = sp_de_fila(d, _num(d.get('消耗SP燈') or d.get('cost_sp'), 0))
+            if int(magic_id or 0) in AOE_ARMA:
+                res['cd_cliente_ms'] = AOE_ARMA_CD_CLIENTE_MS      # el del 0x001D; cd_ms es el que cuenta el servidor
             res['sp'] = res['cost_sp']
             res['sp_gana'] = _num(d.get('SP'), 0)
             # EL SP PUEDE VENIR DEL HECHIZO ENCADENADO. Bloodlust V (5680) no
