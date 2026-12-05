@@ -1,5 +1,10 @@
 [
   {
+    "fecha": "2026-12-05",
+    "titulo": "SP changes",
+    "texto": "Skills that use SP now cost 1 SP lantern if they need skill level 60 or lower. Every hit, basic attacks included, now gives twice as much SP."
+  },
+  {
     "fecha": "2026-12-04",
     "titulo": "Card timers and Injury Cure",
     "texto": "EXP, Skill EXP, Facture, Collection and Loot cards now count down their time, and the icon and effect go away when they end. Injury Cure (Sword) now heals 15, 22, 40, 60 and 80 HP per tick at ranks I to V."
