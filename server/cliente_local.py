@@ -354,6 +354,36 @@ def _parchear_sp_barato_xml_bytes(xml_bytes: bytes) -> bytes:
     return txt.encode('utf-8') if cambio[0] else xml_bytes
 
 
+def _parchear_aoe_arma_xml_bytes(xml_bytes: bytes) -> bytes:
+    """Los AOE de arma con mana y 2 s de enfriamiento (combate.ajustes_de_fila), para el texto y el coste del cliente."""
+    import combate
+    txt = xml_bytes.decode('utf-8', errors='ignore')
+    cambio = [False]
+
+    def _fila(m):
+        tag = m.group(0)
+        id_m = re.search(r'編號="(\d+)"', tag)
+        if not id_m or int(id_m.group(1)) not in combate.AOE_ARMA:
+            return tag
+        aj = combate.ajustes_de_fila(int(id_m.group(1)), dict(re.findall(r'(\S+?)="([^"]*)"', tag)))
+        if not aj:
+            return tag
+        nuevo = tag
+        mp = '消耗MP="%s"' % aj['消耗MP']
+        if '消耗MP="' in nuevo:
+            nuevo = re.sub(r'消耗MP="\d*"', mp, nuevo)
+            nuevo = re.sub(r'\s消耗SP燈="\d*"', '', nuevo)
+        elif '消耗SP燈="' in nuevo:
+            nuevo = re.sub(r'消耗SP燈="\d*"', mp, nuevo)          # el mana, donde iba el SP
+        else:
+            nuevo = nuevo.replace(' 前置時間=', ' %s 前置時間=' % mp, 1)
+        nuevo = re.sub(r'後置時間="\d*"', '後置時間="%s"' % aj['後置時間'], nuevo)
+        cambio[0] = cambio[0] or nuevo != tag
+        return nuevo
+    txt = re.sub(r'<法術\s[^>]*?/>', _fila, txt)
+    return txt.encode('utf-8') if cambio[0] else xml_bytes
+
+
 def _parchear_cartas_hora_xml_bytes(xml_bytes: bytes) -> bytes:
     """到期時間型="是" en las cartas (combate.es_fila_de_carta): asi el cliente cuenta atras su tiempo (03/12/2026)."""
     import combate
@@ -1402,6 +1432,7 @@ def aplicar_modo_estacion(modo: str = None) -> str:
             raw_mag = _parchear_cast_rapido_xml_bytes(raw_mag)
             raw_mag = _parchear_cartas_hora_xml_bytes(raw_mag)
             raw_mag = _parchear_sp_barato_xml_bytes(raw_mag)
+            raw_mag = _parchear_aoe_arma_xml_bytes(raw_mag)
             raw_mag = _parchear_descripciones_xml_bytes(raw_mag, '法術', '說明', 'DESCRIPCIONES_MAGIAS')
             if pak_mag == pak26:
                 reemplazos[ruta_pak] = raw_mag

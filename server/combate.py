@@ -45,6 +45,33 @@ SP_POR_GOLPE = 50
 SP_BARATO_HASTA_NIVEL = 60
 
 
+# LOS AOE DE ARMA GASTAN MANA (05/12/2026: "los de sword, axe spear y bow quiten mp, calculalo en base a lvl del poder,
+# comienza en 190 pm, pero sube el coldown a 2s de ellos"). Sword Trap, Shaking Beat, Dancing Stab y Bomb Snipe I..V
+# gastaban lamparas de SP; ahora mana segun el nivel de habilidad que piden (190 a nivel 32, 380 a nivel 64, como los
+# AOE de mago, que van de 187 a 374) y un enfriamiento de 2 s como minimo (el de Axe ya era 2,1). Se aplica a la tabla
+# de magic.xml del servidor (_magias_propias) y al magic.xml del cliente (cliente_local._parchear_aoe_arma_xml_bytes).
+AOE_ARMA = frozenset((607, 616, 627, 638, 649,      # Sword Trap
+                      707, 716, 727, 738, 749,      # Shaking Beat
+                      807, 816, 827, 838, 849,      # Dancing Stab
+                      908, 920, 934, 948, 962))     # Bomb Snipe
+AOE_ARMA_MP_BASE = 190
+AOE_ARMA_NIVEL_BASE = 32
+AOE_ARMA_CD_MS = 2000
+
+
+def ajustes_de_fila(magic_id, fila) -> dict:
+    """{columna: valor} que cambia en esa fila de magic.xml, o {} (hoy solo los AOE de arma)."""
+    try:
+        if int(magic_id) not in AOE_ARMA:
+            return {}
+        nivel = int(float(fila.get('技能等限') or AOE_ARMA_NIVEL_BASE))
+        cd = int(float(fila.get('後置時間') or 0))
+    except (TypeError, ValueError, AttributeError):
+        return {}
+    mp = int(AOE_ARMA_MP_BASE * max(nivel, AOE_ARMA_NIVEL_BASE) / AOE_ARMA_NIVEL_BASE + 0.5)
+    return {'消耗MP': str(mp), '消耗SP燈': '0', '後置時間': str(max(AOE_ARMA_CD_MS, cd))}
+
+
 def sp_de_fila(fila, sp: int) -> int:
     """El coste de SP (en puntos, 1000 = una lampara) de esa fila de magic.xml con la regla de arriba."""
     try:
@@ -2634,6 +2661,9 @@ def _magias_propias(tabla):
             tabla.setdefault(int(mid), dict(fila))
     except Exception:
         pass
+    for mid in AOE_ARMA:                    # ver ajustes_de_fila
+        if isinstance(tabla.get(mid), dict):
+            tabla[mid].update(ajustes_de_fila(mid, tabla[mid]))
     return tabla
 
 
