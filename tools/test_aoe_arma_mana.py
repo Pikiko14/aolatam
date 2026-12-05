@@ -55,13 +55,14 @@ def test_sin_mana_no_sale():
 
 def test_el_xml_del_cliente():
     fila = ('<法術 編號="607" 名稱="Sword Trap I" 技能限制1="劍術技能" 技能等限="32" 消耗SP燈="1000" HP="190" '
-            '前置時間="300" 後置時間="1900" />')
+            '高權位="300" 前置時間="300" 後置時間="1900" />')
     xml = ('<root>\n' + fila + '\n<法術 編號="605" 名稱="Cross Chop I" 技能等限="40" 消耗SP燈="1000" '
-           '後置時間="1000" />\n</root>').encode('utf-8')
+           '高權位="300" 後置時間="1000" 同類無法使用="是" />\n</root>').encode('utf-8')
     out = cliente_local._parchear_aoe_arma_xml_bytes(xml).decode('utf-8')
     trap = out.splitlines()[1]
-    # en el cliente 1 s (bloquea a los demas poderes de mana ese tiempo); los 2 s los pone el servidor
-    assert '消耗MP="190"' in trap and '消耗SP燈' not in trap and '後置時間="1000"' in trap
+    assert '消耗MP="190"' in trap and '消耗SP燈' not in trap and '後置時間="2000"' in trap
+    # y una 高權位 que no comparte con los 同類無法使用 de la clase 300 (Slicing Hit...): no los para mientras enfria
+    assert '高權位="299"' in trap and '高權位="299"' not in out.splitlines()[2]
     assert out.splitlines()[2] == xml.decode('utf-8').splitlines()[2]            # los demas, intactos
     assert cliente_local._parchear_aoe_arma_xml_bytes(out.encode('utf-8')).decode('utf-8') == out   # y no cambia otra vez
 
@@ -71,20 +72,8 @@ def _enfriamientos(packets):
             if isinstance(pk, (bytes, bytearray)) and pk[:2] == b'\x1d\x00' and pk[7] == 3]
 
 
-def test_al_cliente_1_s_y_el_servidor_cuenta_2():
-    """El cliente para toda la barra el tiempo del 0x001D: se le manda 1 s; los 2 s del poder los cuenta el servidor."""
-    import time
+def test_el_cliente_ve_sus_2_s():
+    """El 0x001D de enfriamiento dura lo que el del servidor (se saca con el mismo paquete a 0)."""
     s, packets = _lanzar(sp=0, mp=5000)
-    assert {ms for _, ms in _enfriamientos(packets)} == {1000}
-    srv = app.Servidor.__new__(app.Servidor)
-    cuerpo = struct.pack('<HI', SWORD_TRAP, s.personaje.entity_id)
-    # a los 1,5 s el cliente lo da por listo: ni sale ni se le manda otro enfriamiento (pararia la barra otra vez)
-    s.ultimo_uso[SWORD_TRAP] = time.time() - 1.5
-    s._lanzando_hasta = {}
-    del packets[:]
-    srv.manejar(s, 0x0006, None, None, 'test', cuerpo)
-    assert s.personaje.mp == 5000 - 190 and not _enfriamientos(packets)
-    # pasados los 2 s, sale
-    s.ultimo_uso[SWORD_TRAP] = time.time() - 2.05
-    srv.manejar(s, 0x0006, None, None, 'test', cuerpo)
-    assert s.personaje.mp == 5000 - 380
+    assert {ms for _, ms in _enfriamientos(packets)} == {2000}
+    assert 'cd_cliente_ms' not in cb.datos_magia(SWORD_TRAP)

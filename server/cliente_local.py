@@ -377,8 +377,11 @@ def _parchear_aoe_arma_xml_bytes(xml_bytes: bytes) -> bytes:
             nuevo = re.sub(r'消耗SP燈="\d*"', mp, nuevo)          # el mana, donde iba el SP
         else:
             nuevo = nuevo.replace(' 前置時間=', ' %s 前置時間=' % mp, 1)
-        # el enfriamiento del cliente, no el del servidor: ver combate.AOE_ARMA_CD_CLIENTE_MS
-        nuevo = re.sub(r'後置時間="\d*"', '後置時間="%d"' % combate.AOE_ARMA_CD_CLIENTE_MS, nuevo)
+        # el enfriamiento del servidor (el de Axe es 2,1 s), no el recalculado sobre un xml ya parcheado
+        cd = int(combate.datos_magia(int(id_m.group(1))).get('cd_ms') or 0) or int(aj['後置時間'])
+        nuevo = re.sub(r'後置時間="\d*"', '後置時間="%d"' % cd, nuevo)
+        # una 高權位 propia, para que su enfriamiento no pare a los demas poderes: ver combate.AOE_ARMA_CLASE_CLIENTE
+        nuevo = re.sub(r'高權位="\d*"', '高權位="%d"' % combate.AOE_ARMA_CLASE_CLIENTE, nuevo)
         cambio[0] = cambio[0] or nuevo != tag
         return nuevo
     txt = re.sub(r'<法術\s[^>]*?/>', _fila, txt)
